@@ -17,7 +17,8 @@ export async function prepareExperience() {
 }
 
 export function drawExperienceSpread(g: CanvasRenderingContext2D) {
-  const { width, height } = g.canvas
+  const width = experienceSpreadWidth
+  const height = experienceSpreadHeight
   const ink = '#24283a'
   g.fillStyle = '#fff'
   g.fillRect(0, 0, width, height)

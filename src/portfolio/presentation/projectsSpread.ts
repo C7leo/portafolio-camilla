@@ -26,7 +26,7 @@ const linkHeight = 68
 const photos = new Map<string, HTMLImageElement>()
 let githubSticker: HTMLImageElement | undefined
 
-const entries = projects.map(([name, description, image, repository, row, photoColumn, textColumn], index) => ({
+const projectEntries = projects.map(([name, description, image, repository, row, photoColumn, textColumn], index) => ({
     name, description, image, photoColumn, row,
     stickerAngle: [-8, 6, -5, 7, -7, 5, -6][index] * Math.PI / 180,
     link: {
@@ -36,19 +36,19 @@ const entries = projects.map(([name, description, image, repository, row, photoC
     },
 }))
 
-export const projectLinks = entries.map(entry => entry.link)
+export const projectLinks = projectEntries.map(entry => entry.link)
 
 export async function prepareProjects() {
   await Promise.all([
     loadEditorialImage('shared/stickers/about-github.webp').then(image => { githubSticker = image }),
-    ...entries.map(async ({ image }) => {
+    ...projectEntries.map(async ({ image }) => {
       const photo = await loadEditorialImage(`portfolio/projects/${image}-640.webp`)
       if (photo) photos.set(image, photo)
     }),
   ])
 }
 
-export function drawProjectsSpread(g: CanvasRenderingContext2D) {
+export function drawProjectsSpread(g: CanvasRenderingContext2D, density = 1) {
   const github = new Path2D(siGithub.path)
   g.fillStyle = '#fff'
   g.fillRect(0, 0, projectsSpreadWidth, projectsSpreadHeight)
@@ -67,7 +67,7 @@ export function drawProjectsSpread(g: CanvasRenderingContext2D) {
   g.font = `400 38px ${handwriting}`
   g.fillText(tr('Académicos', 'Academic'), titleX + 5, titleY + 56)
 
-  for (const { name, description, image, photoColumn, row, link, stickerAngle } of entries) {
+  for (const { name, description, image, photoColumn, row, link, stickerAngle } of projectEntries) {
     const photo = photos.get(image)
     if (photo) {
       const scale = Math.max(columnWidth / photo.naturalWidth, rowHeight / photo.naturalHeight)
@@ -105,8 +105,8 @@ export function drawProjectsSpread(g: CanvasRenderingContext2D) {
       const width = 58
       const height = width * githubSticker.naturalHeight / githubSticker.naturalWidth
       g.shadowColor = 'rgba(47,35,27,.34)'
-      g.shadowBlur = 6
-      g.shadowOffsetY = 3
+      g.shadowBlur = 6 * density
+      g.shadowOffsetY = 3 * density
       g.drawImage(githubSticker, -width / 2, -height / 2, width, height)
     } else {
       g.translate(-21, -21)

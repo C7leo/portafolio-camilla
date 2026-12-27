@@ -38,7 +38,7 @@ export async function createDeskTools(deskHeight, bookmarkOuterEdge) {
         openEdge: bookmarkOuterEdge * projection,
       };
     },
-    update(opened, rearClosed, mode, dt, reducedMotion) {
+    update(opened, rearClosed, blend) {
       if (!framing) return;
       const { openEdge, closedEdge } = framing;
       const opening = opened * (1 - rearClosed);
@@ -46,7 +46,7 @@ export async function createDeskTools(deskHeight, bookmarkOuterEdge) {
       for (const { prop, side, radiusX } of items) {
         const offset = THREE.MathUtils.lerp(closedEdge + .28, openEdge + .16, opening);
         prop.group.position.x = side * (offset + radiusX + coverSweep);
-        prop.update(mode, dt, reducedMotion);
+        prop.update(blend);
       }
     },
   };

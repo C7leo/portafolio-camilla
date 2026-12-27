@@ -3,7 +3,7 @@ import { tr } from '../../shared/presentation/language';
 import { spread } from '../domain/spreadOrder.js';
 
 // Section labels, destination, adhesive face, and translucent ink.
-const MARCADORES = [
+export const MARCADORES = [
   ['About', 'Sobre mí', spread.about, THREE.FrontSide, '#37dacf'],
   ['Services', 'Servicios', spread.services, THREE.BackSide, '#bb9af9'],
   ['Projects', 'Proyectos', spread.projects, THREE.FrontSide, '#ff8397'],

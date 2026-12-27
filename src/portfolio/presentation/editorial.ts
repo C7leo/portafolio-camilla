@@ -22,8 +22,9 @@ export async function prepareArtwork() {
   ])
 }
 
-export function drawAboutSpread(g: CanvasRenderingContext2D) {
-  const { width, height } = g.canvas
+export function drawAboutSpread(g: CanvasRenderingContext2D, density = 1) {
+  const width = g.canvas.width / density
+  const height = g.canvas.height / density
   const lettering = '#263655'
   g.fillStyle = '#fff'
   g.fillRect(0, 0, width, height)
@@ -115,8 +116,8 @@ export function drawAboutSpread(g: CanvasRenderingContext2D) {
     g.translate(x, y)
     g.rotate(angle)
     g.shadowColor = 'rgba(36, 29, 26, .29)'
-    g.shadowBlur = 13
-    g.shadowOffsetY = 7
+    g.shadowBlur = 13 * density
+    g.shadowOffsetY = 7 * density
     g.drawImage(image, -width / 2, -height / 2, width, height)
     g.restore()
   }
