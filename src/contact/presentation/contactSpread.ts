@@ -27,13 +27,13 @@ export async function prepareContact() {
   ])
 }
 
-function sticker(g: CanvasRenderingContext2D, index: number, x: number, y: number) {
+function sticker(g: CanvasRenderingContext2D, index: number, x: number, y: number, density: number) {
   g.save()
   g.translate(x, y)
   g.rotate([-.075, .048, -.065][index])
   g.shadowColor = 'rgba(36, 29, 26, .29)'
-  g.shadowBlur = 13
-  g.shadowOffsetY = 7
+  g.shadowBlur = 13 * density
+  g.shadowOffsetY = 7 * density
   if (index === 2 && github) {
     g.drawImage(github, -43, -43, 86, 86 * github.naturalHeight / github.naturalWidth)
     g.restore()
@@ -66,7 +66,7 @@ function sticker(g: CanvasRenderingContext2D, index: number, x: number, y: numbe
   g.restore()
 }
 
-export function drawContactSpread(g: CanvasRenderingContext2D) {
+export function drawContactSpread(g: CanvasRenderingContext2D, density = 1) {
   const half = contactWidth / 2
   g.fillStyle = '#fff'
   g.fillRect(0, 0, contactWidth, contactHeight)
@@ -86,7 +86,7 @@ export function drawContactSpread(g: CanvasRenderingContext2D) {
 
   for (const [index, link] of contactLinks.entries()) {
     const y = link.y + link.height / 2
-    sticker(g, index, link.x + 52, y)
+    sticker(g, index, link.x + 52, y, density)
     g.font = `700 53px ${handwriting}`
     const x = link.x + 134
     g.fillStyle = ink

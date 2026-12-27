@@ -29,8 +29,9 @@ export async function prepareServices() {
   ])
 }
 
-export function drawServicesSpread(g: CanvasRenderingContext2D) {
-  const { width, height } = g.canvas
+export function drawServicesSpread(g: CanvasRenderingContext2D, density = 1) {
+  const width = servicesSpreadWidth
+  const height = servicesSpreadHeight
   const ink = '#191a20'
   g.fillStyle = '#fff'
   g.fillRect(0, 0, width, height)
@@ -41,8 +42,8 @@ export function drawServicesSpread(g: CanvasRenderingContext2D) {
     const imageHeight = illustration.naturalHeight * scale
     g.save()
     g.shadowColor = 'rgba(36, 29, 26, .29)'
-    g.shadowBlur = 13
-    g.shadowOffsetY = 7
+    g.shadowBlur = 13 * density
+    g.shadowOffsetY = 7 * density
     g.drawImage(illustration, (width - imageWidth) / 2 - 22, height * .194, imageWidth, imageHeight)
     g.restore()
   }
@@ -77,8 +78,8 @@ export function drawServicesSpread(g: CanvasRenderingContext2D) {
       g.translate(left + 30, top + 33 + row * 81 + stagger)
       g.rotate(angle * Math.PI / 180)
       g.shadowColor = 'rgba(36, 29, 26, .34)'
-      g.shadowBlur = 9
-      g.shadowOffsetY = 5
+      g.shadowBlur = 9 * density
+      g.shadowOffsetY = 5 * density
       if (vinyl) {
         const half = size / 2
         g.beginPath()
