@@ -91,22 +91,22 @@ export function createProp(image, deskHeight, { drinks = [], lighting = defaultL
       group.position.x = (left + screenWidth / 2 - innerWidth / 2) * unit;
       group.position.z = (top + screenHeight / 2 - innerHeight / 2) * unit;
     },
-    update(mode, dt, reducedMotion) {
-      const adjust = (start, end) => reducedMotion || Math.abs(start - end) < .001
-        ? end : THREE.MathUtils.damp(start, end, 12, dt);
-      const night = mode === 'noche';
-      const afternoon = mode === 'tarde';
-      const target = night ? lighting.noche : afternoon ? lighting.tarde : dayColor;
+    update({ dia, tarde, noche }) {
+      const mix = (day, afternoon, night) => dia * day + tarde * afternoon + noche * night;
       const color = art.material.color;
-      color.setRGB(adjust(color.r, target.r), adjust(color.g, target.g), adjust(color.b, target.b));
+      color.setRGB(
+        mix(dayColor.r, lighting.tarde.r, lighting.noche.r),
+        mix(dayColor.g, lighting.tarde.g, lighting.noche.g),
+        mix(dayColor.b, lighting.tarde.b, lighting.noche.b),
+      );
+      // Transparent layers draw on the first frame so their textures are resident before a theme change.
       overlays.forEach((mesh, index) => {
         mesh.material.color.copy(color);
-        mesh.material.opacity = adjust(mesh.material.opacity, (afternoon && index === 0) || (night && index === 1) ? 1 : 0);
-        mesh.visible = mesh.material.opacity > 0;
+        mesh.material.opacity = index === 0 ? tarde : noche;
       });
-      shadow.material.opacity = adjust(shadow.material.opacity, night ? .48 : afternoon ? .39 : .36);
-      shadow.position.x = adjust(shadow.position.x, night && !drinks.length ? -.016 : afternoon ? .029 : .018);
-      shadow.position.z = adjust(shadow.position.z, night ? .022 : afternoon ? .021 : .024);
+      shadow.material.opacity = mix(.36, .39, .48);
+      shadow.position.x = mix(.018, .029, drinks.length ? .018 : -.016);
+      shadow.position.z = mix(.024, .021, .022);
     },
   };
 }

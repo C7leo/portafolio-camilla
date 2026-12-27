@@ -12,6 +12,7 @@
     "@fontsource/instrument-sans": "^6.0.0",
     "@fontsource/kalam": "^6.0.0",
     "@fontsource/montserrat": "^6.0.0",
+    "html2canvas": "^1.4.1",
     "simple-icons": "^16.41.0",
     "three": "0.170.0"
   },

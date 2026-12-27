@@ -8,10 +8,13 @@ import { bookmarkOuterEdge, createBookmarks } from './bookmarks.js';
 import { createDeskAccessories } from '../../desk/presentation/deskAccessories.js';
 import { createDeskTools } from '../../desk/presentation/deskTools.js';
 import { toggleLanguage, tr } from '../../shared/presentation/language.ts';
-import { leafTarget, spread } from '../domain/spreadOrder.js';
+import { leafTarget, spread, spansMobileGutter, usesOriginalMobileSpread } from '../domain/spreadOrder.js';
 import { createBookNavigation } from '../application/navigation.js';
 import { createSurfaceTextures } from '../../shared/infrastructure/surfaceTextures.js';
 import { surfaceDirectory } from '../../shared/infrastructure/surfacePaths';
+import { createMobileBook } from './mobileBook.js';
+import { createMobileCamera } from './mobileCamera.js';
+import { mobilePixelRatio, mobileViewport } from '../../shared/presentation/mobileViewport';
 
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -87,9 +90,11 @@ function crearPagina(paso, cargar, invertir = true) {
   derecha.repeat.x = .5;
   derecha.offset.x = .5;
   paginas.set(paso, {
+    texturas: [izquierda, derecha],
     cargar: async () => {
       try {
         const [arte] = await Promise.all([cargar(), prepareHandwriting()]);
+        paginas.get(paso).arte = arte;
         dibujar = g => {
           g.clearRect(0, 0, anchoPaginaDoble, altoPagina);
           g.save();
@@ -208,17 +213,33 @@ const marmol = material(surfaceDirectory.marble, 2);
 marmol.color.copy(blancoPapel).multiplyScalar(0.94);
 const suelo = malla(plano(1, 1), marmol, 0, -0.08);
 suelo.castShadow = false;
-const [mousepad, { teclado, taza }, deskTools] = await Promise.all([
-  createMousepad(suelo.position.y),
-  createDeskAccessories(suelo.position.y),
-  createDeskTools(suelo.position.y, bookmarkOuterEdge),
-  portadaLista,
-]);
-const portada = crearTexto(768, 1024, drawCover);
-if (mousepad) scene.add(mousepad.group);
-if (teclado) scene.add(teclado.group);
-if (taza) scene.add(taza.group);
-for (const prop of deskTools.groups) scene.add(prop);
+let mousepad;
+let teclado;
+let taza;
+let deskTools;
+let cargaAccesorios;
+const accesorios = [];
+function cargarAccesorios() {
+  cargaAccesorios ??= Promise.all([
+    createMousepad(suelo.position.y),
+    createDeskAccessories(suelo.position.y),
+    createDeskTools(suelo.position.y, bookmarkOuterEdge),
+  ]).then(([pad, decoracion, herramientas]) => {
+    mousepad = pad;
+    ({ teclado, taza } = decoracion);
+    deskTools = herramientas;
+    accesorios.push(...[mousepad?.group, teclado?.group, taza?.group, ...deskTools.groups].filter(Boolean));
+    for (const grupo of accesorios) {
+      grupo.visible = !mobileViewport.matches;
+      scene.add(grupo);
+    }
+  });
+  return cargaAccesorios;
+}
+
+await Promise.all([portadaLista, mobileViewport.matches ? undefined : cargarAccesorios()]);
+const densidadCubierta = mobileViewport.matches && mobilePixelRatio() >= 2 ? 1.25 : 1;
+const portada = crearTexto(768 * densidadCubierta, 1024 * densidadCubierta, g => drawCover(g, densidadCubierta));
 
 const libro = new THREE.Group();
 scene.add(libro);
@@ -233,7 +254,7 @@ for (let i = 1; i < 8; i++) // líneas del canto
 const guardaContacto = malla(plano(3, 4), papel(contactoDerecha), 1.5, 0.312, atras);
 for (const pieza of atras.children) pieza.position.y -= 0.2;
 atras.position.y = 0.2;
-const contraportada = crear(768, 1024, drawBackCover);
+const contraportada = crear(768 * densidadCubierta, 1024 * densidadCubierta, g => drawBackCover(g, densidadCubierta));
 malla(plano(3.04, 4.1).rotateZ(Math.PI), new THREE.MeshStandardMaterial({
   ...acabadoCubierta, map: contraportada,
 }), 1.54, -0.262, atras).castShadow = false;
@@ -337,12 +358,18 @@ for (const [frente, dorso] of caras) {
 }
 
 const centroCerrado = new THREE.Box3().setFromObject(libro, true).getCenter(new THREE.Vector3()).x;
+const superficies = new Map();
+libro.traverse(objeto => {
+  if (objeto.material?.map) superficies.set(objeto.material.map, objeto);
+});
 const marcadores = createBookmarks(libro, hojas, crearTexto, anguloHoja);
 let pinesExperiencia;
 let enlacesProyectos = [];
 let enlacesContacto = [];
 let copiaContacto;
 let actualizarEstadoFormulario;
+let libroMovil;
+let vistaMovil = false;
 const formularioContacto = document.getElementById('formulario-contacto');
 
 function crearEnlace(link, clase) {
@@ -391,6 +418,10 @@ function actualizarIdioma() {
   for (const { name, download, anchor } of enlacesContacto) {
     anchor.setAttribute('aria-label', download ? tr(...copiaContacto.cv) : tr(`Abrir ${name} (pestaña nueva)`, `Open ${name} (new tab)`));
   }
+  if (vistaMovil) {
+    libroMovil.updateControls();
+    libroMovil.relabel();
+  }
 }
 botonIdioma.addEventListener('click', event => {
   event.stopPropagation();
@@ -429,24 +460,39 @@ function colocarEnlace(enlace, area) {
   enlace.anchor.hidden = false;
 }
 
-function colocarEnlacesProyectos() {
+function colocarEnlacesProyectos(lado = 0) {
   for (const enlace of enlacesProyectos) {
-    const hoja = hojas[spread.projects - (enlace.x < anchoPaginaDoble / 2 ? 2 : 1)].grupo;
-    colocarEnlace(enlace, proyectarArea(enlace, anchoPaginaDoble, altoPagina, hoja));
+    const izquierda = enlace.x < anchoPaginaDoble / 2;
+    if (lado && izquierda !== (lado < 0)) continue;
+    const hoja = hojas[spread.projects - (izquierda ? 2 : 1)].grupo;
+    const area = proyectarArea(enlace, anchoPaginaDoble, altoPagina, hoja);
+    if (lado) {
+      const width = Math.max(area.width, 44);
+      const height = Math.max(area.height, 44);
+      area.left = THREE.MathUtils.clamp(area.left - (width - area.width) / 2, 0, innerWidth - width);
+      area.top -= (height - area.height) / 2;
+      area.width = width;
+      area.height = height;
+    }
+    colocarEnlace(enlace, area);
   }
   enlacesColocados = true;
 }
 
-function colocarContacto() {
-  for (const enlace of enlacesContacto) {
-    colocarEnlace(enlace, proyectarArea(enlace, anchoPaginaDoble, altoPagina, hojas[n - 1].grupo));
+function colocarContacto(lado = 0) {
+  if (lado <= 0) {
+    for (const enlace of enlacesContacto) {
+      colocarEnlace(enlace, proyectarArea(enlace, anchoPaginaDoble, altoPagina, hojas[n - 1].grupo));
+    }
   }
-  const mitad = anchoPaginaDoble / 2;
-  const area = proyectarArea({ x: mitad, y: 0, width: mitad, height: altoPagina }, anchoPaginaDoble, altoPagina, guardaContacto, 1.5);
-  formularioContacto.style.left = `${area.left}px`;
-  formularioContacto.style.top = `${area.top}px`;
-  formularioContacto.style.transform = `scale(${area.width / mitad}, ${area.height / altoPagina})`;
-  formularioContacto.hidden = false;
+  if (lado >= 0) {
+    const mitad = anchoPaginaDoble / 2;
+    const area = proyectarArea({ x: mitad, y: 0, width: mitad, height: altoPagina }, anchoPaginaDoble, altoPagina, guardaContacto, 1.5);
+    formularioContacto.style.left = `${area.left}px`;
+    formularioContacto.style.top = `${area.top}px`;
+    formularioContacto.style.transform = `scale(${area.width / mitad}, ${area.height / altoPagina})`;
+    formularioContacto.hidden = false;
+  }
   enlacesColocados = true;
 }
 function anguloHoja(t, distancia) {
@@ -471,6 +517,8 @@ scene.add(ambiente);
 const luz = new THREE.DirectionalLight(0xffd9a8, 2.05);
 luz.position.set(-4.5, 8.5, -3.5);
 luz.castShadow = true;
+luz.shadow.autoUpdate = false;
+luz.shadow.needsUpdate = true;
 luz.shadow.mapSize.setScalar(innerWidth < 768 ? 1024 : 2048);
 luz.shadow.normalBias = 0.02;
 scene.add(luz);
@@ -480,12 +528,12 @@ foco.target.position.set(0, 0, 0);
 foco.shadow.mapSize.set(1024, 1024);
 foco.shadow.camera.far = 18;
 foco.shadow.normalBias = 0.025;
-foco.visible = false;
+// Keep both lights and shadow maps in the same shader layout in every theme.
+foco.castShadow = true;
+foco.shadow.autoUpdate = false;
+foco.shadow.needsUpdate = true;
 scene.add(foco, foco.target);
-connectLighting(ambiente, luz, foco, () => {
-  animarDecoracionHasta = performance.now() + 700;
-  invalidar();
-});
+const iluminacion = connectLighting(ambiente, luz, foco, solicitarCuadro);
 
 let abierto = 0;
 const flechas = document.querySelectorAll('.flecha-libro');
@@ -493,15 +541,16 @@ const navegacion = createBookNavigation(n, ({ changed, canGoBack, canGoForward }
   if (changed) {
     ocultarInteracciones();
     const pagina = paginas.get(navegacion.step);
-    if (pagina) pagina.lista ??= pagina.cargar();
+    if (pagina && !vistaMovil) pagina.lista ??= pagina.cargar();
     if (navegacion.step === navegacion.lastStep) prepararPostit();
     invalidar();
   }
   for (const flecha of flechas) {
     flecha.disabled = Number(flecha.dataset.direccion) < 0 ? !canGoBack : !canGoForward;
   }
+  if (vistaMovil) invalidar();
 });
-const avanzar = direccion => navegacion.turn(direccion);
+const avanzar = direccion => vistaMovil ? libroMovil.turn(direccion) : navegacion.turn(direccion);
 for (const flecha of flechas) {
   flecha.addEventListener('click', e => {
     e.stopPropagation();
@@ -511,6 +560,12 @@ for (const flecha of flechas) {
 let cierre = 0;
 renderer.domElement.addEventListener('click', e => {
   const destino = marcadores.stickerEn(e, camera, renderer.domElement);
+  if (vistaMovil) {
+    if (destino) libroMovil.jumpTo(destino);
+    else if (navegacion.step === 0) avanzar(1);
+    else if (navegacion.step === navegacion.lastStep) avanzar(-1);
+    return;
+  }
   if (destino) {
     navegacion.jumpTo(destino);
   } else {
@@ -522,9 +577,126 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') avanzar(-1);
 });
 
-function ajustar() {
+const camaraMovil = createMobileCamera();
+let escalaCerradaMovil;
+let escalaAbiertaMovil;
+let centroVerticalMovil;
+let amplitudMovil = 0;
+let solapeMovil = 0;
+
+function aplicarImpresion(paso, canvas, pintar) {
+  const pagina = paginas.get(paso);
+  if (pagina.impresion) {
+    texturasDeIdioma.delete(pagina.impresion[0].source);
+    pagina.impresion.forEach(mapa => mapa.dispose());
+  }
+  pagina.impresion = undefined;
+  if (canvas) {
+    const base = new THREE.CanvasTexture(canvas);
+    base.colorSpace = THREE.SRGBColorSpace;
+    base.anisotropy = 8;
+    if (pintar) texturasDeIdioma.set(base.source, pintar);
+    pagina.impresion = pagina.texturas.map((original, indice) => {
+      const mapa = indice === 0 ? base : base.clone();
+      mapa.repeat.copy(original.repeat);
+      mapa.offset.copy(original.offset);
+      return mapa;
+    });
+  } else if (canvas === undefined) {
+    pagina.lista ??= pagina.cargar();
+  }
+  pagina.texturas.forEach((original, indice) => {
+    superficies.get(original).material.map = vistaMovil && pagina.impresion ? pagina.impresion[indice] : original;
+  });
+  invalidar();
+}
+
+async function prepararOriginalMovil(paso) {
+  const pagina = paginas.get(paso);
+  pagina.lista ??= pagina.cargar();
+  await pagina.lista;
+  if (!vistaMovil || !pagina.arte || pagina.impresion) return;
+
+  const densidad = mobilePixelRatio() >= 2 ? 1.25 : 1;
+  const canvas = document.createElement('canvas');
+  canvas.width = anchoPaginaDoble * densidad;
+  canvas.height = altoPagina * densidad;
+  const pintar = g => {
+    g.save();
+    g.scale(densidad, densidad);
+    pagina.arte(g, densidad);
+    g.restore();
+  };
+  pintar(canvas.getContext('2d'));
+  aplicarImpresion(paso, canvas, pintar);
+}
+
+function cambiarEncuadre() {
+  if (vistaMovil === mobileViewport.matches) return;
   ocultarInteracciones();
-  renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 768 ? 1.5 : 1.75));
+  vistaMovil = mobileViewport.matches;
+  if (vistaMovil) {
+    libroMovil ??= createMobileBook(navegacion, {
+      applyPrint: aplicarImpresion,
+      prepareOriginal: prepararOriginalMovil,
+      hideInteractions: ocultarInteracciones,
+      invalidate: invalidar,
+    });
+    amplitudMovil = 0;
+    solapeMovil = Number(spansMobileGutter(navegacion.step));
+    libroMovil.enter();
+    camaraMovil.reset(navegacion.step, libroMovil.side);
+  } else {
+    libroMovil.leave();
+    for (const [paso, pagina] of paginas) {
+      if (pagina.impresion) aplicarImpresion(paso, null);
+    }
+    const pagina = paginas.get(navegacion.step);
+    if (pagina) pagina.lista ??= pagina.cargar();
+  }
+  accesorios.forEach(grupo => { grupo.visible = !vistaMovil; });
+  luz.shadow.needsUpdate = true;
+}
+
+function encuadrarMovil(apertura, contraportada, lectura) {
+  const campoVertical = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const abierto = apertura * (1 - contraportada);
+  const avance = THREE.MathUtils.smoothstep(abierto, .04, 1);
+  const aperturaMedia = Math.sin(Math.PI * abierto) ** 2 * .12;
+  const amplitud = THREE.MathUtils.smoothstep(amplitudMovil, 0, 1);
+  const solape = THREE.MathUtils.smoothstep(solapeMovil, 0, 1);
+  const escalaPliego = Math.min(escalaAbiertaMovil, innerWidth * .94 / (bookmarkOuterEdge * 2));
+  // Keep artwork that crosses the gutter in both page views while preserving its layout.
+  const escalaCompartida = Math.min(escalaAbiertaMovil, innerWidth / 4.94);
+  const escalaPagina = THREE.MathUtils.lerp(escalaAbiertaMovil, escalaCompartida, solape);
+  const escalaLectura = THREE.MathUtils.lerp(escalaPagina, escalaPliego, amplitud);
+  const escala = THREE.MathUtils.lerp(escalaCerradaMovil, escalaLectura, avance) * (1 - aperturaMedia - lectura.pullback);
+  const superficie = THREE.MathUtils.lerp(.44, .33, avance);
+  const focoPagina = THREE.MathUtils.lerp(1.5, .74, solape);
+  const x = lectura.side * focoPagina * avance * (1 - amplitud);
+  const z = (innerHeight / 2 - centroVerticalMovil) / escala;
+  camera.position.set(x, superficie + innerHeight / (escala * campoVertical), z);
+  camera.lookAt(x, 0, z);
+}
+
+function areaPaginaMovil(paso, lado) {
+  const pagina = paginas.get(paso);
+  const superficie = superficies.get(pagina.texturas[lado === -1 ? 0 : 1]);
+  const { y } = superficie.getWorldPosition(puntoEnlace);
+  camera.updateMatrixWorld();
+  const esquina = (x, z) => {
+    puntoEnlace.set(libro.position.x + x, y, z).project(camera);
+    return { x: (1 + puntoEnlace.x) * innerWidth / 2, y: (1 - puntoEnlace.y) * innerHeight / 2 };
+  };
+  const inicio = esquina(lado === -1 ? -3 : 0, -2);
+  const fin = esquina(lado === -1 ? 0 : 3, 2);
+  return { left: inicio.x, top: inicio.y, width: fin.x - inicio.x, height: fin.y - inicio.y };
+}
+
+function ajustar() {
+  cambiarEncuadre();
+  ocultarInteracciones();
+  renderer.setPixelRatio(vistaMovil ? mobilePixelRatio() : Math.min(devicePixelRatio, innerWidth < 768 ? 1.5 : 1.75));
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
@@ -537,11 +709,24 @@ function ajustar() {
   camera.position.set(0, altoVista / campoVertical, 0);
   camera.up.set(0, 0, -1);
   camera.lookAt(0, 0, 0);
-  mousepad?.fit(camera, campoVertical);
-  ajustarDecoracion(campoVertical);
-  deskTools.fit(camera, centroCerrado);
-  const anchoMesa = altoVista * camera.aspect + 3.3;
-  const altoMesa = altoVista + 0.3;
+  let altoMesa = altoVista + 0.3;
+  if (vistaMovil) {
+    const espacio = libroMovil.stage.getBoundingClientRect();
+    const altura = Math.max(espacio.height - 12, 120);
+    escalaCerradaMovil = Math.min(innerWidth * .91 / 3.16, altura / 4.2);
+    escalaAbiertaMovil = Math.min(innerWidth * .95 / 3, altura / 4.05);
+    centroVerticalMovil = espacio.top + espacio.height / 2;
+    const lectura = camaraMovil.update(navegacion.step, navegacion.lastStep, libroMovil.side, 0);
+    encuadrarMovil(THREE.MathUtils.smoothstep(abierto, 0, 1), THREE.MathUtils.smoothstep(cierre, 0, 1), lectura);
+    const escalaMinima = Math.min(escalaCerradaMovil, escalaAbiertaMovil, innerWidth * .94 / (bookmarkOuterEdge * 2)) * .85;
+    altoMesa = (innerHeight + Math.abs(innerHeight - 2 * centroVerticalMovil)) / escalaMinima + .9;
+  } else {
+    mousepad?.fit(camera, campoVertical);
+    ajustarDecoracion(campoVertical);
+    if (deskTools) deskTools.fit(camera, centroCerrado);
+    else if (!cargaAccesorios) cargarAccesorios().then(redimensionar);
+  }
+  const anchoMesa = (vistaMovil ? altoMesa : altoVista) * camera.aspect + 3.3;
   suelo.scale.set(anchoMesa, 1, altoMesa);
 
   // Cada mosaico conserva un tamaño cuadrado en el plano, incluso al redimensionarlo.
@@ -579,9 +764,18 @@ const acercar = (actual, meta, dt) => actual + Math.sign(meta - actual) * Math.m
 const movimientoReducido = matchMedia('(prefers-reduced-motion: reduce)');
 let cuadro = 0;
 let ultimoCuadro;
-let animarDecoracionHasta = 0;
-function invalidar() {
+function solicitarCuadro() {
   if (escenaLista && !cuadro) cuadro = requestAnimationFrame(dibujarEscena);
+}
+
+function invalidar() {
+  if (!escenaLista) return;
+  invalidarSombras();
+  solicitarCuadro();
+}
+
+function invalidarSombras() {
+  luz.shadow.needsUpdate = foco.shadow.needsUpdate = true;
 }
 
 function dibujarEscena(ahora) {
@@ -589,9 +783,14 @@ function dibujarEscena(ahora) {
   const dt = movimientoReducido.matches ? 1 : Math.min(.05, (ahora - (ultimoCuadro ?? ahora - 16)) / 1000);
   ultimoCuadro = ahora;
   const { step: paso, viaBookmark: saltoMarcador, lastStep } = navegacion;
-  const modo = document.body.dataset.luz;
-  teclado?.update(modo, dt, movimientoReducido.matches);
-  taza?.update(modo, dt, movimientoReducido.matches);
+  const iluminando = iluminacion.update(ahora);
+  const { blend } = iluminacion;
+  if (!vistaMovil) {
+    teclado?.update(blend);
+    taza?.update(blend);
+  }
+  const aperturaAnterior = abierto;
+  const cierreAnterior = cierre;
   // la tapa espera a que las hojas vuelvan antes de cerrarse
   if (paso > 0 || hojas.every(h => h.t === 0)) abierto = acercar(abierto, paso > 0 ? 1 : 0, dt);
   const s = THREE.MathUtils.smoothstep(abierto, 0, 1);
@@ -607,6 +806,7 @@ function dibujarEscena(ahora) {
   guarda.position.y = -0.062 - 0.25 * s;
   lomo.scale.set(0.4, 1 - 0.8 * s * (1 - c), 1);
   lomo.position.y = 0.2 * (1 - s * (1 - c));
+  if (abierto !== aperturaAnterior || cierre !== cierreAnterior) invalidarSombras();
   hojas.forEach((h, i) => {
     // al cerrar, las hojas regresan una tras otra
     const meta = leafTarget(paso, i);
@@ -618,21 +818,43 @@ function dibujarEscena(ahora) {
     if (h.t !== h.curvatura) {
       curvar(h, i);
       h.curvatura = h.t;
+      invalidarSombras();
     }
   });
   marcadores.update();
   libro.position.x = centroCerrado * (s + c - 1);
-  pinesExperiencia?.update(s, c, modo);
-  deskTools.update(s, c, modo, dt, movimientoReducido.matches);
+  pinesExperiencia?.update(s, c, blend);
+  const terminado = abierto === Number(paso > 0) && cierre === Number(paso === lastStep)
+    && hojas.every((hoja, indice) => hoja.t === leafTarget(paso, indice));
+  let desplazando = false;
+  if (vistaMovil) {
+    const lectura = camaraMovil.update(paso, lastStep, libroMovil.side, dt);
+    const amplitudObjetivo = Number(libroMovil.overview);
+    const solapeObjetivo = Number(spansMobileGutter(paso));
+    amplitudMovil = acercar(amplitudMovil, amplitudObjetivo, dt * 2.4);
+    solapeMovil = acercar(solapeMovil, solapeObjetivo, dt * 2.4);
+    desplazando = lectura.moving || amplitudMovil !== amplitudObjetivo || solapeMovil !== solapeObjetivo;
+    encuadrarMovil(s, c, lectura);
+    if (terminado && !desplazando) {
+      libroMovil.settle();
+      if (paginas.has(paso)) {
+        libroMovil.show(usesOriginalMobileSpread(paso) ? undefined : areaPaginaMovil(paso, libroMovil.side));
+      }
+    }
+  } else {
+    deskTools?.update(s, c, blend);
+  }
   renderer.render(scene, camera);
-  if (!enlacesColocados && abierto === 1 && cierre === 0 && (paso === spread.projects || paso === spread.contact)) {
+  if (vistaMovil && terminado && !desplazando && !enlacesColocados) {
+    if (paso === spread.projects && enlacesProyectos.length) colocarEnlacesProyectos(libroMovil.side);
+    if (paso === spread.contact && copiaContacto) colocarContacto(libroMovil.side);
+  }
+  if (!vistaMovil && !enlacesColocados && abierto === 1 && cierre === 0 && (paso === spread.projects || paso === spread.contact)) {
     const hojasEnPosicion = hojas.every((hoja, indice) => hoja.t === leafTarget(paso, indice));
     if (hojasEnPosicion && paso === spread.projects && enlacesProyectos.length) colocarEnlacesProyectos();
     if (hojasEnPosicion && paso === spread.contact && copiaContacto) colocarContacto();
   }
-  const terminado = abierto === Number(paso > 0) && cierre === Number(paso === lastStep)
-    && hojas.every((hoja, indice) => hoja.t === leafTarget(paso, indice));
-  if (!terminado || ahora < animarDecoracionHasta) invalidar();
+  if (!terminado || desplazando || iluminando) solicitarCuadro();
   else ultimoCuadro = undefined;
 }
 
@@ -641,6 +863,7 @@ const redimensionar = () => {
   invalidar();
 };
 addEventListener('resize', redimensionar);
+mobileViewport.addEventListener('change', redimensionar);
 ajustar();
 await renderer.compileAsync(scene, camera);
 document.querySelector('main').append(renderer.domElement);

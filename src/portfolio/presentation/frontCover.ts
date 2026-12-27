@@ -31,8 +31,7 @@ export async function prepareFrontCover() {
   stickerImages = images
 }
 
-function drawCoverStock(g: CanvasRenderingContext2D, back = false) {
-  const { width, height } = g.canvas
+function drawCoverStock(g: CanvasRenderingContext2D, back: boolean, width: number, height: number) {
   g.beginPath()
   g.roundRect(0, 0, width, height, back ? [42, 0, 0, 42] : [0, 42, 42, 0])
   g.clip()
@@ -41,7 +40,7 @@ function drawCoverStock(g: CanvasRenderingContext2D, back = false) {
   g.fillStyle = yellow
   g.fillRect(back ? width - 23 : 0, 0, 23, height)
 
-  const print = g.getImageData(0, 0, width, height)
+  const print = g.getImageData(0, 0, g.canvas.width, g.canvas.height)
   let seed = 546
   for (let i = 0; i < print.data.length; i += 4) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
@@ -53,9 +52,10 @@ function drawCoverStock(g: CanvasRenderingContext2D, back = false) {
   g.putImageData(print, 0, 0)
 }
 
-export function drawCover(g: CanvasRenderingContext2D) {
+export function drawCover(g: CanvasRenderingContext2D, density = 1) {
   g.save()
-  drawCoverStock(g)
+  g.scale(density, density)
+  drawCoverStock(g, false, g.canvas.width / density, g.canvas.height / density)
   for (const [index, { x, y, width, angle }] of collage.entries()) {
     const image = stickerImages[index]
     if (!image) continue
@@ -94,10 +94,12 @@ export function drawCover(g: CanvasRenderingContext2D) {
   g.restore()
 }
 
-export function drawBackCover(g: CanvasRenderingContext2D) {
-  const { width, height } = g.canvas
+export function drawBackCover(g: CanvasRenderingContext2D, density = 1) {
+  const width = g.canvas.width / density
+  const height = g.canvas.height / density
   g.save()
-  drawCoverStock(g, true)
+  g.scale(density, density)
+  drawCoverStock(g, true, width, height)
   g.strokeStyle = '#d5dcffb0'
   g.lineWidth = 4
   g.setLineDash([16, 11])

@@ -143,7 +143,7 @@ export function createExperiencePins({ book, leaves, loader, createTexture, page
   const edgeSamples = [-.5, .5];
   const collisionSamples = [-.38, 0, .38];
 
-  function moverPin(pin, allFlat, opened, closed, mode) {
+  function moverPin(pin, allFlat, opened, closed, shadowOpacity) {
     const { mount, body, shadow, leaf, adjacent, occluders, isBack, width, distance, z } = pin;
     if (opened < .98 || closed > .01 || (allFlat &&
       (isBack ? leaf.t !== 1 || adjacent.t !== 0 : leaf.t !== 0 || adjacent.t !== 1))) {
@@ -191,14 +191,15 @@ export function createExperiencePins({ book, leaves, loader, createTexture, page
     mount.rotation.z = rotation;
     body.position.y = lift - .002;
     mount.visible = true;
-    shadow.material.opacity = (mode === 'noche' ? .6 : mode === 'tarde' ? .73 : .64) * (allFlat ? 1 : .73);
+    shadow.material.opacity = shadowOpacity * (allFlat ? 1 : .73);
   }
 
   return {
-    update(opened, closed, mode) {
+    update(opened, closed, { dia, tarde, noche }) {
       const allFlat = leaves.every(leaf => leaf.t === 0 || leaf.t === 1);
       if (!allFlat && opened >= .98 && closed <= .01) book.updateMatrixWorld(true);
-      for (const pin of objects) moverPin(pin, allFlat, opened, closed, mode);
+      const shadowOpacity = .64 * dia + .73 * tarde + .6 * noche;
+      for (const pin of objects) moverPin(pin, allFlat, opened, closed, shadowOpacity);
     },
   };
 }
