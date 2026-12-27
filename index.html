@@ -1,84 +1,68 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#FFFFFF" />
-    <script>
-      (() => {
-        try { document.documentElement.lang = localStorage.getItem('portfolio-language') === 'en' ? 'en' : 'es'; } catch {}
-        let theme = 'light';
-        try { if (localStorage.getItem('portfolio-theme') === 'dark') theme = 'dark'; } catch {}
-        document.documentElement.dataset.theme = theme;
-        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#09090B' : '#FFFFFF';
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          document.documentElement.classList.add('curtain-active');
-          const fallback = setTimeout(() => {
-            document.documentElement.classList.remove('curtain-active');
-            document.getElementById('curtain-intro')?.remove();
-          }, 15000);
-          window.addEventListener('curtain-finished', () => clearTimeout(fallback), { once: true });
-        }
-      })();
-    </script>
-    <style>
-      html{background:#fff;color:#212121;scrollbar-gutter:stable}html[data-theme="dark"]{background:#09090b;color:#fff;color-scheme:dark}
-      html.curtain-active{overflow:hidden}
-      #curtain-intro{display:none}
-      html.curtain-active #curtain-intro{display:grid;position:fixed;inset:0;z-index:10000;place-items:center;background:#fff;color:#292929;will-change:transform;transition:transform 1250ms cubic-bezier(.76,0,.24,1)}
-      html[data-theme="dark"].curtain-active #curtain-intro{background:#09090b;color:#f1f1f3}
-      html.curtain-active #curtain-intro.is-revealing{transform:translateY(-100%)}
-      .curtain-content{width:min(300px,70vw);text-align:center;font:500 10px/1.4 'Urbanist',sans-serif;letter-spacing:.02em}
-      .curtain-details{text-align:left;margin-bottom:34px;animation:curtain-details-in .65s ease-out both}
-      .curtain-heading{display:flex;justify-content:space-between;align-items:baseline;gap:16px;color:#39363d;font-size:12px;font-weight:600;letter-spacing:0}
-      .curtain-heading p{margin:0}
-      .curtain-time{color:#85818a;font-size:10px;font-weight:500;font-variant-numeric:tabular-nums}
-      .curtain-steps{list-style:none;display:grid;gap:9px;margin:18px 0 0;padding:0;color:#aaa6ad;font-size:11px;letter-spacing:0}
-      .curtain-step{display:flex;align-items:center;gap:10px;transition:color .35s ease,transform .35s ease}
-      .curtain-step[data-state="active"]{color:#514d58;transform:translateY(-1px)}
-      .curtain-step[data-state="done"]{color:#79757e}
-      .curtain-mark{display:grid;place-items:center;width:12px;height:12px;flex:none;color:#8d99ab;font:600 11px/1 'Urbanist',sans-serif}
-      .curtain-mark::before{content:'';width:3px;height:3px;border-radius:50%;background:#d2cfd5;transition:background-color .3s ease,transform .3s ease}
-      .curtain-step[data-state="active"] .curtain-mark::before{background:#a9b8cf;transform:scale(1.35)}
-      .curtain-step[data-state="done"] .curtain-mark::before{content:'✓';width:auto;height:auto;background:none}
-      html[data-theme="dark"] .curtain-heading{color:#eeeaf0}
-      html[data-theme="dark"] .curtain-time{color:#a6a1ab}
-      html[data-theme="dark"] .curtain-steps{color:#77717c}
-      html[data-theme="dark"] .curtain-step[data-state="active"]{color:#e1dce6}
-      html[data-theme="dark"] .curtain-step[data-state="done"]{color:#b9b3bd}
-      html[data-theme="dark"] .curtain-mark::before{background:#514b56}
-      html[data-theme="dark"] .curtain-step[data-state="active"] .curtain-mark::before{background:#a9b8cf}
-      @keyframes curtain-details-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-      .curtain-track{height:3px;overflow:hidden;background:#e4e4e4}
-      html[data-theme="dark"] .curtain-track{background:#34343a}
-      .curtain-progress{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#6ac9e4,#a4b8ed,#f39a91)}
-      .curtain-label{margin:10px 0 0}
-      .curtain-percent{margin:6px 0 0;font-variant-numeric:tabular-nums}
-    </style>
-    <meta name="description" content="Transformo necesidades de negocio en soluciones tecnológicas, combinando desarrollo de software, análisis de datos y mejora de procesos." />
-    <title>Camilla Espinoza — Desarrollo &amp; Datos</title>
-    <link rel="icon" href="/src/app/shared/assets/logo.webp" type="image/webp" />
-    <link rel="preload" as="image" href="/src/app/features/profile/presentation/home/assets/hero-fondo-1280.webp" media="(max-width: 1280px)" fetchpriority="high" />
-    <link rel="preload" as="image" href="/src/app/features/profile/presentation/home/assets/hero-fondo-1802.webp" media="(min-width: 1281px)" fetchpriority="high" />
-    <link rel="preload" href="/src/app/shared/assets/fonts/urbanist-7981ef90c246.woff2" as="font" type="font/woff2" crossorigin />
-  </head>
-  <body>
-    <div id="curtain-intro" role="progressbar" aria-label="Cargando portafolio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <div class="curtain-content">
-        <div class="curtain-details" aria-hidden="true">
-          <div class="curtain-heading"><p class="curtain-heading-text">Preparando la experiencia...</p><span class="curtain-time">0.0s</span></div>
-          <ol class="curtain-steps">
-            <li class="curtain-step" data-state="active"><span class="curtain-mark"></span><span class="curtain-step-label">Cargando la interfaz</span></li>
-            <li class="curtain-step" data-state="pending"><span class="curtain-mark"></span><span class="curtain-step-label">Preparando las imágenes</span></li>
-            <li class="curtain-step" data-state="pending"><span class="curtain-mark"></span><span class="curtain-step-label">Organizando las secciones</span></li>
-            <li class="curtain-step" data-state="pending"><span class="curtain-mark"></span><span class="curtain-step-label">Abriendo el portafolio</span></li>
-          </ol>
-        </div>
-        <div class="curtain-track"><span class="curtain-progress"></span></div><p class="curtain-label">PORTAFOLIO — 2026</p><p class="curtain-percent" aria-hidden="true">0%</p>
-      </div>
-    </div>
-    <a class="skip-link" href="#inicio">Saltar al contenido</a>
-    <app-root></app-root>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e9e6e0">
+<meta name="description" content="Portafolio personal de Camilla Espinoza, dedicado a la ingenier&iacute;a de software, datos y arquitectura.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232438C6'/%3E%3Cpath d='M15 10a7 7 0 1 0 0 12m12-12h-8v12h8m-8-6h6' fill='none' stroke='%23fff3d9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" as="image" media="(orientation: portrait)" imagesrcset="/assets/book/preview/cover-mobile-320.webp 320w, /assets/book/preview/cover-mobile-390.webp 390w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" media="(orientation: landscape)" imagesrcset="/assets/book/preview/cover-desktop-720.webp 720w, /assets/book/preview/cover-desktop-960.webp 960w" imagesizes="100vw" fetchpriority="high">
+<title>Camilla Espinoza — Portafolio personal</title>
+<link rel="stylesheet" href="/src/book/presentation/bookScene.css">
+</head>
+<body>
+<main>
+  <h1 class="solo-lectores">Camilla Espinoza</h1>
+  <picture class="vista-previa">
+    <source media="(orientation: portrait)" srcset="/assets/book/preview/cover-mobile-320.webp 320w, /assets/book/preview/cover-mobile-390.webp 390w" sizes="100vw" width="390" height="780">
+    <img src="/assets/book/preview/cover-desktop-960.webp" srcset="/assets/book/preview/cover-desktop-720.webp 720w, /assets/book/preview/cover-desktop-960.webp 960w" sizes="100vw" width="960" height="600" fetchpriority="high" alt="Portada del portafolio de Camilla Espinoza sobre su escritorio">
+  </picture>
+</main>
+<template id="sombras-escritorio">
+<div class="sombra-ventana" aria-hidden="true"></div>
+<div class="sombras-hojas" aria-hidden="true">
+  <img class="rama rama-superior" src="/assets/desk/lighting/foliage.webp" srcset="/assets/desk/lighting/foliage-480.webp 480w, /assets/desk/lighting/foliage.webp 1050w" sizes="(max-width: 600px) 70vw, 85vw" loading="lazy" decoding="async" width="1050" height="980" alt="">
+  <img class="rama rama-inferior" src="/assets/desk/lighting/foliage.webp" srcset="/assets/desk/lighting/foliage-480.webp 480w, /assets/desk/lighting/foliage.webp 1050w" sizes="(max-width: 600px) 70vw, 85vw" loading="lazy" decoding="async" width="1050" height="980" alt="">
+</div>
+</template>
+<div class="selector-luz" data-espera inert>
+  <button type="button" class="luz-cristal" id="idioma" aria-label="Cambiar a inglés">EN</button>
+  <button type="button" class="luz-cristal" id="ambiente" popovertarget="opciones-luz" aria-label="Iluminación del escritorio. Día">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g data-icono="dia"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+      <g data-icono="tarde"><path d="M2 17h20M5 21h14M7.5 14a4.5 4.5 0 0 1 9 0M12 3v2M5 6l1.5 1.5m12-1.5L17 7.5M3 12h2m14 0h2"/></g>
+      <g data-icono="noche" fill="currentColor" stroke="none">
+        <path d="M11.4 3.2a9 9 0 1 0 8.2 13.5 7.6 7.6 0 0 1-8.2-13.5Z"/>
+        <path d="m17.6 3 .9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9Z"/>
+      </g>
+    </svg>
+  </button>
+  <div id="opciones-luz" popover role="group" aria-label="Modos de iluminación">
+    <button type="button" data-modo="dia" aria-pressed="true">Día</button>
+    <button type="button" data-modo="tarde" aria-pressed="false">Tarde</button>
+    <button type="button" data-modo="noche" aria-pressed="false">Noche</button>
+  </div>
+</div>
+<nav data-espera inert aria-label="Páginas del libro">
+  <button type="button" class="flecha-libro" data-direccion="-1" aria-label="Página anterior" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+  </button>
+  <button type="button" class="flecha-libro" data-direccion="1" aria-label="Página siguiente">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
+  </button>
+</nav>
+<p id="aviso" role="status"></p>
+<form id="formulario-contacto" method="post" aria-label="Escríbeme" hidden novalidate>
+  <label for="contacto-nombre">Nombre</label>
+  <input id="contacto-nombre" name="name" autocomplete="name" required maxlength="120">
+  <label for="contacto-correo">Correo electrónico</label>
+  <input id="contacto-correo" name="email" type="email" autocomplete="email" required maxlength="254">
+  <label for="contacto-mensaje">Mensaje</label>
+  <textarea id="contacto-mensaje" name="message" required maxlength="3000"></textarea>
+  <button type="submit">Enviar mensaje</button>
+  <output role="status" aria-live="polite"></output>
+</form>
+<script type="module" src="/src/book/presentation/startBook.js"></script>
+</body>
 </html>
