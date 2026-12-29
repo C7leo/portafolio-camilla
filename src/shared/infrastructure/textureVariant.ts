@@ -1,4 +1,4 @@
-import { mobilePixelRatio, mobileViewport } from '../presentation/mobileViewport'
+import { mobilePixelRatio, mobileViewport } from '../ui/mobileViewport'
 
 // Choose a texture tier based on the initial viewport and its pixel density.
 const density = mobileViewport.matches ? mobilePixelRatio() : Math.min(devicePixelRatio, 1.5)

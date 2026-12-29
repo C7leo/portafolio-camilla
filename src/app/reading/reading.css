@@ -1,0 +1,31 @@
+body:not([data-reading]) #reading{display:none}
+body[data-reading]{overflow:auto;background:#f5f0e7}
+body[data-reading="active"] :is(#book-view,[data-espera],.sombra-ventana,.sombras-hojas,.enlace-proyecto,.enlace-contacto,#aviso,#reading-open){display:none}
+body[data-reading] #book-navigation[data-espera]{display:none!important}
+body[data-reading][data-luz="tarde"]{background:#f6e5d3}
+body[data-reading][data-luz="noche"]{background:#171b2b}
+#reading{
+  --paper:#fffaf0;--ink:#252330;--link:#2438a1;--line:#968989;--focus:#2639bb;
+  box-sizing:border-box;max-inline-size:52rem;margin:0 auto;padding:clamp(1rem,4vw,3rem);
+  min-block-size:100vh;background:var(--paper);color:var(--ink);font:1.0625rem/1.6 system-ui,sans-serif;
+  overflow-wrap:anywhere;border-block-start:.5rem solid var(--link);
+}
+body[data-luz="tarde"] #reading{--paper:#fff1de}
+body[data-luz="noche"] #reading{--paper:#24273a;--ink:#fff6e5;--link:#bec9ff;--line:#aaa2b3;--focus:#ffdc5e}
+#reading h1,#reading h2,#reading h3{font-family:Georgia,serif;line-height:1.2}
+#reading h1{font-size:clamp(2rem,7vw,3.25rem);color:var(--link);margin-block:1.25rem .75rem}
+#reading section{border-block-start:1px solid var(--line);padding-block:.5rem 1rem}
+#reading li>h3{margin-block-end:0}
+#reading li>p{margin-block-start:.25rem}
+#reading a{color:var(--link);text-decoration:underline;text-underline-offset:.18em}
+#reading-tools,.reading-links{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem}
+.reading-links{list-style:none;padding:0}
+.reading-links a{display:inline-flex;align-items:center;min-block-size:44px}
+#reading :is(button,select,input,textarea){font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:.3rem;box-sizing:border-box}
+#reading :is(button,select){min-block-size:44px;padding:.35rem .65rem}
+#reading :is(:focus-visible,h1:focus,h2:focus),#reading-open:focus-visible{outline:3px solid var(--focus,#2639bb);outline-offset:3px}
+#reading-status:empty{display:none}
+#reading-open{position:fixed;z-index:5;inset:12px auto auto 12px;padding:.6rem .85rem;border:0;border-radius:.3rem;background:#fffaf0;color:#2438a1;font:inherit;cursor:pointer}
+#reading-open:not(:focus){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#opciones-luz #reading-menu{border-block-start:1px solid #465b89;border-radius:0;margin-block-start:.25rem;min-block-size:44px}
+@media (forced-colors:active){#reading :focus-visible,#reading-open:focus-visible{outline-color:Highlight}}

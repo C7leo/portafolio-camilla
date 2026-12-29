@@ -1,0 +1,77 @@
+  .enlace-contacto{position:fixed;z-index:3;border-radius:10px}
+  .enlace-contacto:hover{background:#60276d0b}
+  .enlace-contacto:focus-visible{outline:2px solid #60276d;outline-offset:2px}
+  #formulario-contacto{position:fixed;z-index:3;width:768px;height:1024px;transform-origin:top left;pointer-events:none;font-family:Kalam,cursive;color:#191a20}
+  #formulario-contacto :is(label,input,textarea,button){position:absolute;box-sizing:border-box;left:56px;font:inherit}
+  #formulario-contacto label{width:656px;pointer-events:auto;color:transparent;cursor:text}
+  #formulario-contacto label[for="contacto-nombre"]{top:253px;height:47px}
+  #formulario-contacto label[for="contacto-correo"]{top:358px;height:47px}
+  #formulario-contacto label[for="contacto-mensaje"]{top:463px;height:66px}
+  #formulario-contacto :is(input,textarea){pointer-events:auto;width:656px;border:0;border-radius:0;background:transparent;color:inherit;padding:0 3px;font-size:30px;outline:none;caret-color:#60276d}
+  #formulario-contacto input{height:45px}
+  #formulario-contacto input[name="name"]{top:300px}
+  #formulario-contacto input[name="email"]{top:405px}
+  #formulario-contacto textarea{top:529px;height:184px;line-height:46px;resize:none;scrollbar-width:thin}
+  #formulario-contacto :is(input,textarea):focus{background:#d2a7ee24;box-shadow:inset 0 -3px #60276d}
+  #formulario-contacto [aria-invalid="true"]{box-shadow:inset 0 -3px #a32643}
+  #formulario-contacto button{pointer-events:auto;top:763px;width:396px;height:79px;border:0;border-radius:24px;background:transparent;color:transparent;cursor:pointer}
+  #formulario-contacto button:hover{background:#ffffff19}
+  #formulario-contacto button:focus-visible{outline:4px solid #9668b6;outline-offset:5px}
+  #formulario-contacto button:disabled{background:#ffffff24;cursor:wait}
+  #formulario-contacto button[aria-busy="true"]::after {
+    content: "";
+    position: absolute;
+    left: calc(100% + 18px);
+    top: calc(50% - 13px);
+    width: 20px;
+    height: 20px;
+    border: 3px solid #c4a1ed;
+    border-top-color: #60276d;
+    border-radius: 50%;
+    animation: contacto-cargando .8s linear infinite;
+  }
+  @keyframes contacto-cargando { to { transform: rotate(1turn); } }
+  @media (prefers-reduced-motion: reduce) {
+    #formulario-contacto button[aria-busy="true"]::after { animation: none; }
+  }
+  .pie-contacto {
+    position: absolute;
+    top: 858px;
+    left: 56px;
+    width: 656px;
+  }
+  #formulario-contacto output{display:block;margin-top:8px;font-size:27px;line-height:1.18;color:#60276d}
+  #formulario-contacto output[data-state="error"]{color:#a32643}
+  #formulario-contacto output[data-state="uncertain"]{color:#704817}
+  #formulario-contacto output[data-state="success"]{color:#245f45}
+  #contacto-privacidad {
+    margin: 0;
+    color: #37263d;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.12;
+  }
+  #contacto-privacidad a {
+    pointer-events: auto;
+    color: #60276d;
+    white-space: nowrap;
+    text-decoration-thickness: .08em;
+    text-underline-offset: .14em;
+  }
+
+  [data-reading-contact] #formulario-contacto {
+    position:static;width:auto;height:auto;pointer-events:auto;color:var(--ink);font:inherit;
+  }
+  [data-reading-contact] #formulario-contacto :is(label,input,textarea,button) {
+    position:static;display:block;width:100%;height:auto;color:inherit;font:inherit;
+  }
+  [data-reading-contact] #formulario-contacto :is(input,textarea) {
+    border:1px solid var(--line);border-radius:.3rem;padding:.5rem;margin-block:.25rem .75rem;min-height:44px;
+  }
+  [data-reading-contact] #formulario-contacto textarea{min-height:8rem;resize:vertical}
+  [data-reading-contact] #formulario-contacto button{width:auto;border:1px solid var(--line);border-radius:.3rem}
+  [data-reading-contact] #formulario-contacto button[aria-busy="true"]::after{display:none}
+  [data-reading-contact] #formulario-contacto .pie-contacto{position:static;width:auto;margin-block-start:.75rem}
+  [data-reading-contact] #formulario-contacto :is(#contacto-privacidad,output){color:inherit;font:inherit;font-size:.925rem}
+  [data-reading-contact] #contacto-privacidad a{color:var(--link);white-space:normal}
+  [data-reading-contact] #formulario-contacto :focus-visible{outline:3px solid var(--focus);outline-offset:3px}

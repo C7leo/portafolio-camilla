@@ -1,9 +1,5 @@
 import html2canvas from 'html2canvas';
-import { mobilePage } from './mobilePages.js';
-
-export { mobilePage };
-
-export async function printSpread(step) {
+export async function printSpread(step, mobilePage) {
   const spread = document.createElement('div');
   spread.className = 'impresion-movil';
   spread.setAttribute('aria-hidden', 'true');
