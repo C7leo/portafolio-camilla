@@ -4,7 +4,9 @@
   "outputDirectory": "dist",
   "git": {
     "deploymentEnabled": {
-      "feature/mejoras-experiencia-movil": false
+      "feature/mejoras-experiencia-movil": false,
+      "develop": false,
+      "main": false
     }
   },
   "headers": [
