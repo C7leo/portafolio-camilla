@@ -19,16 +19,31 @@
 <link rel="preload" as="image" media="(min-width: 768px) and (orientation: portrait)" imagesrcset="/assets/book/preview/cover-mobile-320.webp 320w, /assets/book/preview/cover-mobile-390.webp 390w" imagesizes="100vw" fetchpriority="high">
 <link rel="preload" as="image" media="(orientation: landscape)" imagesrcset="/assets/book/preview/cover-desktop-720.webp 720w, /assets/book/preview/cover-desktop-960.webp 960w" imagesizes="100vw" fetchpriority="high">
 <title>Camilla Espinoza — Portafolio personal</title>
-<link rel="stylesheet" href="/src/book/presentation/bookScene.css">
+<link rel="stylesheet" href="/src/app/portfolio.css">
+<link rel="stylesheet" href="/src/app/reading/reading.css">
+<noscript><style>body:not([data-reading]) #reading{display:block!important} #reading-tools,#reading-open,#book-view{display:none} body{overflow:auto}</style></noscript>
 </head>
 <body>
-<main>
+<button type="button" id="reading-open">Leer el cuaderno en HTML</button>
+<main id="book-view">
   <h1 class="solo-lectores">Camilla Espinoza</h1>
   <picture class="vista-previa">
     <source media="(max-width: 767px) and (orientation: portrait)" srcset="/assets/book/preview/cover-reading-430.webp 430w, /assets/book/preview/cover-reading-860.webp 860w" sizes="100vw" width="430" height="914">
     <source media="(orientation: portrait)" srcset="/assets/book/preview/cover-mobile-320.webp 320w, /assets/book/preview/cover-mobile-390.webp 390w" sizes="100vw" width="390" height="780">
     <img src="/assets/book/preview/cover-desktop-960.webp" srcset="/assets/book/preview/cover-desktop-720.webp 720w, /assets/book/preview/cover-desktop-960.webp 960w" sizes="100vw" width="960" height="600" fetchpriority="high" alt="Portada del portafolio de Camilla Espinoza sobre su escritorio">
   </picture>
+</main>
+<main id="reading" tabindex="-1">
+  <div id="reading-tools">
+    <button type="button" id="reading-language">English</button>
+    <label for="reading-theme">Iluminación</label>
+    <select id="reading-theme">
+      <option value="dia">Día</option><option value="tarde">Tarde</option><option value="noche">Noche</option>
+    </select>
+    <button type="button" id="reading-return" hidden>Volver al cuaderno 3D</button>
+  </div>
+  <p id="reading-status" role="status"></p>
+  <!-- portfolio-reading -->
 </main>
 <template id="sombras-escritorio">
 <div class="sombra-ventana sombra-ventana-diurna" aria-hidden="true"></div>
@@ -39,7 +54,7 @@
 </div>
 </template>
 <div class="selector-luz" data-espera inert>
-  <button type="button" class="luz-cristal" id="idioma" aria-label="Cambiar a inglés">EN</button>
+  <button type="button" class="luz-cristal" id="idioma" aria-label="EN, cambiar a inglés">EN</button>
   <button type="button" class="luz-cristal" id="ambiente" popovertarget="opciones-luz" aria-label="Iluminación del escritorio. Día">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <g data-icono="dia"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
@@ -54,9 +69,10 @@
     <button type="button" data-modo="dia" aria-pressed="true">Día</button>
     <button type="button" data-modo="tarde" aria-pressed="false">Tarde</button>
     <button type="button" data-modo="noche" aria-pressed="false">Noche</button>
+    <button type="button" id="reading-menu">Leer el cuaderno en HTML</button>
   </div>
 </div>
-<nav data-espera inert aria-label="Páginas del libro">
+<nav id="book-navigation" data-espera inert aria-label="Páginas del libro">
   <button type="button" class="flecha-libro" data-direccion="-1" aria-label="Página anterior" disabled>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
   </button>
@@ -65,16 +81,25 @@
   </button>
 </nav>
 <p id="aviso" role="status"></p>
-<form id="formulario-contacto" method="post" aria-label="Escríbeme" hidden novalidate>
+<form id="formulario-contacto" method="post" aria-label="Escríbeme" aria-describedby="contacto-privacidad" hidden novalidate>
   <label for="contacto-nombre">Nombre</label>
   <input id="contacto-nombre" name="name" autocomplete="name" required maxlength="120">
   <label for="contacto-correo">Correo electrónico</label>
   <input id="contacto-correo" name="email" type="email" autocomplete="email" required maxlength="254">
   <label for="contacto-mensaje">Mensaje</label>
   <textarea id="contacto-mensaje" name="message" required maxlength="3000"></textarea>
+  <div hidden><label for="contacto-web">Sitio web</label><input id="contacto-web" name="_gotcha" autocomplete="off" tabindex="-1"></div>
   <button type="submit">Enviar mensaje</button>
-  <output role="status" aria-live="polite"></output>
+  <div class="pie-contacto">
+    <p id="contacto-privacidad">
+      <span>Tus datos se almacenan en Formspree para responder a tu mensaje.</span>
+      <a href="https://formspree.io/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">Política de privacidad.</a>
+    </p>
+    <output role="status" aria-live="polite"></output>
+    <span id="contacto-estado" hidden></span>
+  </div>
 </form>
-<script type="module" src="/src/book/presentation/startBook.js"></script>
+<span id="contact-form-origin" hidden></span>
+<script type="module" src="/src/app/startBook.js"></script>
 </body>
 </html>
