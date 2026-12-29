@@ -1,6 +1,5 @@
-import { MARCADORES } from './bookmarks.js';
 import { spread, spansMobileGutter, usesOriginalMobileSpread } from '../domain/spreadOrder.js';
-import { tr } from '../../shared/presentation/language';
+import { tr } from '../../shared/i18n/language';
 import './mobileBook.css';
 
 const sectionIcons = {
@@ -12,8 +11,8 @@ const sectionIcons = {
 };
 const lineIcon = paths => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 
-export function createMobileBook(navigation, { applyPrint, prepareOriginal, hideInteractions, invalidate }) {
-  const nav = document.querySelector('nav');
+export function createMobileBook(navigation, { bookmarks, loadReading, applyPrint, prepareOriginal, hideInteractions, invalidate, recenter }) {
+  const nav = document.getElementById('book-navigation');
   const stage = document.createElement('div');
   stage.className = 'escenario-movil';
   const paper = document.createElement('article');
@@ -52,7 +51,7 @@ export function createMobileBook(navigation, { applyPrint, prepareOriginal, hide
   let queuedDirection;
   let overview = false;
   const prints = new Map();
-  const tabsByStep = MARCADORES.map(([english, spanish, step, , color]) => {
+  const tabsByStep = bookmarks.map(([english, spanish, step, , color]) => {
     const button = document.createElement('button');
     const label = document.createElement('span');
     button.type = 'button';
@@ -72,9 +71,9 @@ export function createMobileBook(navigation, { applyPrint, prepareOriginal, hide
     if (prints.has(step)) return prints.get(step);
     const task = printQueue.then(async () => {
       if (prints.get(step) !== task) return;
-      loaded ??= import('./mobilePrint.js');
-      const { printSpread } = await loaded;
-      const canvas = await printSpread(step);
+      loaded ??= loadReading();
+      const { print } = await loaded;
+      const canvas = await print(step);
       if (prints.get(step) === task) applyPrint(step, canvas);
     }).catch(error => {
       if (prints.get(step) === task) {
@@ -114,6 +113,7 @@ export function createMobileBook(navigation, { applyPrint, prepareOriginal, hide
     if (preparing || moving) return;
     overview = !overview;
     moving = true;
+    recenter();
     updateControls();
     invalidate();
   });
@@ -141,6 +141,7 @@ export function createMobileBook(navigation, { applyPrint, prepareOriginal, hide
     side = nextSide;
     overview = false;
     moving = true;
+    recenter();
     conceal();
     if (bookmark) navigation.jumpTo(step);
     else navigation.turn(step - navigation.step);
@@ -199,7 +200,7 @@ export function createMobileBook(navigation, { applyPrint, prepareOriginal, hide
     }
     const request = ++renderId;
     try {
-      loaded ??= import('./mobilePrint.js');
+      loaded ??= loadReading();
       const { mobilePage } = await loaded;
       if (request !== renderId) return;
       const focused = paper.contains(document.activeElement) ? document.activeElement : null;
@@ -235,7 +236,7 @@ export function createMobileBook(navigation, { applyPrint, prepareOriginal, hide
       relabeling = true;
       renderId++;
       prints.clear();
-      await prepare(navigation.step || 1);
+      await prepare(navigation.step);
       if (language !== nextLanguage) return;
       relabeling = false;
       visiblePage = undefined;
@@ -248,7 +249,7 @@ export function createMobileBook(navigation, { applyPrint, prepareOriginal, hide
       side = -1;
       overview = false;
       updateControls();
-      prepare(navigation.step || 1);
+      prepare(navigation.step);
     },
     leave() {
       selection++;
@@ -257,6 +258,12 @@ export function createMobileBook(navigation, { applyPrint, prepareOriginal, hide
       queuedDirection = undefined;
       prints.clear();
       conceal();
+    },
+    dispose() {
+      this.leave();
+      stage.remove();
+      tabs.remove();
+      status.remove();
     },
   };
 }

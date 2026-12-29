@@ -5,7 +5,10 @@ test-results/
 .local/
 .env
 .env.*
-!.env.example
+.vercel/
 .agents/
 skills-lock.json
-.github
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/ci.yml
