@@ -1,6 +1,7 @@
-import { contactDestinations, cvCopy, formCopy } from '../domain/contactContent'
+import { contactDestinations, cvCopy, closingCopy, mailto } from '../domain/contactContent'
 import { loadEditorialImage } from '../../../shared/infrastructure/editorialImages'
 import { drawHighlight, handwriting } from '../../../shared/graphics/canvasArtwork'
+import './contactLinks.css'
 import { tr } from '../../../shared/i18n/language'
 
 export const contactWidth = 1536
@@ -94,38 +95,81 @@ export function drawContactSpread(g: CanvasRenderingContext2D, density = 1) {
     g.restore()
   }
 
+  drawClosingPage(g, ink)
+}
+
+export const emailLink = {
+  url: mailto, label: closingCopy.action,
+  x: 972, y: 770, width: 360, height: 124,
+}
+
+function drawClosingPage(g: CanvasRenderingContext2D, ink: string) {
+  g.save()
+  g.translate(contactWidth * .75, 0)
+  g.textAlign = 'center'
   g.fillStyle = ink
-  g.font = `700 74px ${handwriting}`
-  g.fillText(tr(...formCopy.heading), half + 56, 198)
+  g.font = `700 65px ${handwriting}`
+  g.fillText(tr(...closingCopy.heading), 0, 174, 650)
   g.strokeStyle = '#C4A1ED'
-  g.lineWidth = 6
-  g.lineCap = 'round'
-  g.stroke(new Path2D('M 824 222 Q 960 185 1110 207'))
-  g.font = `700 36px ${handwriting}`
-  g.fillText(tr(...formCopy.name), half + 56, 293)
-  g.fillText(tr(...formCopy.email), half + 56, 398)
-  g.fillText(tr(...formCopy.message), half + 56, 503)
-  g.lineWidth = 2.7
-  g.strokeStyle = '#a879cb'
-  for (const y of [345, 450, 575, 621, 667, 713]) {
-    g.beginPath()
-    g.moveTo(half + 56, y)
-    g.lineTo(contactWidth - 56, y)
-    g.stroke()
+  g.lineCap = g.lineJoin = 'round'
+  g.lineWidth = 7
+  g.stroke(new Path2D('M-150 194 Q-20 175 178 190'))
+
+  const lines = tr<readonly string[]>(...closingCopy.body)
+  g.font = `400 38px ${handwriting}`
+  lines.forEach((line, i) => g.fillText(line, 0, 345 + (i - (lines.length - 1) / 2) * 49, 650))
+
+  drawNotebook(g, ink)
+
+  g.font = `700 43px ${handwriting}`
+  g.fillText(tr(...closingCopy.question), 0, 760)
+  g.font = `700 53px ${handwriting}`
+  const action = tr(...closingCopy.action)
+  const width = g.measureText(action).width
+  drawHighlight(g, -width / 2 - 30, 848, width + 4, 27)
+  g.fillStyle = '#60276D'
+  g.fillText(action, -28, 843)
+  g.translate(width / 2, 809)
+  g.strokeStyle = g.fillStyle
+  g.lineWidth = 4
+  g.stroke(new Path2D('M0 0 H43 V31 H0 Z M1 2 L21 18 L42 2'))
+  g.restore()
+}
+
+function drawNotebook(g: CanvasRenderingContext2D, ink: string) {
+  g.save()
+  g.translate(-12, 588)
+  g.rotate(-.06)
+  g.strokeStyle = ink
+  g.lineWidth = 4
+  function shape(path: string, color: string) {
+    const outline = new Path2D(path)
+    g.fillStyle = color
+    g.fill(outline)
+    g.stroke(outline)
   }
 
-  g.fillStyle = '#60276D'
-  g.beginPath()
-  g.roundRect(half + 56, 763, 396, 79, 24)
-  g.fill()
-  g.fillStyle = '#fff'
-  g.font = `700 39px ${handwriting}`
-  g.fillText(tr(...formCopy.submit), half + 84, 817)
-  g.save()
-  g.translate(half + 380, 785)
-  g.strokeStyle = '#fff'
-  g.lineWidth = 3.5
-  g.lineJoin = 'round'
-  g.stroke(new Path2D('M1 16 L40 1 L29 38 L16 26 L1 16 Z M16 26 L40 1 M12 31 L7 39'))
+  // Two curved leaves, a ribbon and a paper plane lifting off the right page.
+  shape('M-125 -38 Q-54 -48 0 -23 Q54 -48 125 -38 L143 67 Q63 57 0 84 Q-63 57 -143 67 Z', '#C4A1ED')
+  for (const side of [1, -1]) {
+    g.save()
+    g.scale(side, 1)
+    shape('M0 -25 Q44 -59 111 -52 L129 51 Q58 45 0 74 Z', '#fff')
+    shape('M0 -25 Q38 -61 100 -64 L116 39 Q49 38 0 74 Z', '#fff')
+    g.strokeStyle = '#C4A1ED'
+    g.stroke(new Path2D('M20 -12 Q47 -32 82 -35 M22 7 Q46 -10 85 -15 M25 26 Q45 13 64 9'))
+    g.restore()
+  }
+  shape('M-77 -60 L-57 -55 L-60 -12 L-70 -23 L-82 -17 Z', '#ffdc5e')
+  g.setLineDash([6, 10])
+  g.lineWidth = 3
+  g.stroke(new Path2D('M79 14 C202 43 204 -46 163 -31 C133 -19 178 20 222 -48'))
+  g.setLineDash([])
+  g.translate(223, -50)
+  shape('M-35 -14 L38 -35 L4 24 L-6 4 Z', '#DCC7F3')
+  g.stroke(new Path2D('M-6 4 L38 -35'))
+  g.translate(-416, 27)
+  shape('M0 -29 Q2 -4 20 0 Q3 2 0 27 Q-3 3 -20 0 Q-3 -3 0 -29 Z', '#ffdc5e')
+  g.stroke(new Path2D('M-36 18 V38 M-46 28 H-26 M28 -40 V-25 M21 -33 H35'))
   g.restore()
 }

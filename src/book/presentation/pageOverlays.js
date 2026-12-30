@@ -1,8 +1,7 @@
 import { MathUtils } from 'three';
 import { tr } from '../../shared/i18n/language';
 
-export function createPageOverlays({ projection, pageWidth, pageHeight, projectSurface, contactLinksSurface, contactFormSurface, isReading }) {
-  const formularioContacto = document.getElementById('formulario-contacto');
+export function createPageOverlays({ projection, pageWidth, projectSurface, contactLinksSurface, contactClosingSurface, isReading }) {
   let enlacesProyectos = [];
   let enlacesContacto = [];
   let copiaContacto;
@@ -13,7 +12,7 @@ export function createPageOverlays({ projection, pageWidth, pageHeight, projectS
     anchor.className = clase;
     anchor.href = link.url;
     if (link.download) anchor.download = 'CV_Camilla_Espinoza.pdf';
-    else {
+    else if (!link.url.startsWith('mailto:')) {
       anchor.target = '_blank';
       anchor.rel = 'noopener noreferrer';
     }
@@ -25,7 +24,11 @@ export function createPageOverlays({ projection, pageWidth, pageHeight, projectS
 
   function relabel() {
     if (copiaContacto) {
-      for (const { name, download, anchor } of enlacesContacto) {
+      for (const { name, download, anchor, label } of enlacesContacto) {
+        if (label) {
+          anchor.setAttribute('aria-label', tr(...label));
+          continue;
+        }
         anchor.setAttribute('aria-label', download ? tr(...copiaContacto.cv) : tr(`Abrir ${name} (pestaña nueva)`, `Open ${name} (new tab)`));
       }
     }
@@ -36,7 +39,6 @@ export function createPageOverlays({ projection, pageWidth, pageHeight, projectS
 
   function ocultarInteracciones() {
     for (const { anchor } of [...enlacesProyectos, ...enlacesContacto]) anchor.hidden = true;
-    if (!isReading()) formularioContacto.hidden = true;
     enlacesColocados = false;
   }
 
@@ -70,18 +72,16 @@ export function createPageOverlays({ projection, pageWidth, pageHeight, projectS
 
   function colocarContacto(lado = 0) {
     if (isReading()) return;
-    if (lado <= 0) {
-      for (const enlace of enlacesContacto) {
-        colocarEnlace(enlace, projection.area(enlace, contactLinksSurface));
+    for (const enlace of enlacesContacto) {
+      const izquierda = enlace.x < pageWidth / 2;
+      if (lado && izquierda !== (lado < 0)) {
+        enlace.anchor.hidden = true;
+        continue;
       }
-    }
-    if (lado >= 0) {
-      const mitad = pageWidth / 2;
-      const area = projection.area({ x: mitad, y: 0, width: mitad, height: pageHeight }, contactFormSurface, 1.5);
-      formularioContacto.style.left = `${area.left}px`;
-      formularioContacto.style.top = `${area.top}px`;
-      formularioContacto.style.transform = `scale(${area.width / mitad}, ${area.height / pageHeight})`;
-      formularioContacto.hidden = false;
+      const area = izquierda
+        ? projection.area(enlace, contactLinksSurface)
+        : projection.area(enlace, contactClosingSurface, 1.5);
+      colocarEnlace(enlace, area);
     }
     enlacesColocados = true;
   }

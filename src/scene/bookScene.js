@@ -48,7 +48,7 @@ export async function mountBookScene(options) {
 
 async function initializeBookScene({
   renderer, scene, signal, dispose, release, extraTextures, isReading, onUnavailable, onRestored,
-  subscribeLanguage, prepareContact, connectTheme, cover, coverAssets, drawPaperFibers, bookmarks, sections, loadReading, prepareHandwriting,
+  subscribeLanguage, connectTheme, cover, coverAssets, drawPaperFibers, bookmarks, sections, loadReading, prepareHandwriting,
 }) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -150,7 +150,6 @@ async function initializeBookScene({
       } catch (error) { reportPageError(error); }
     }
     if (contact) {
-      await prepareContact();
       if (signal.aborted) return;
       overlays.setContact(contact);
       overlays.relabel();
@@ -201,10 +200,9 @@ async function initializeBookScene({
   const overlays = createPageOverlays({
     projection, isReading,
     pageWidth: anchoPaginaDoble,
-    pageHeight: altoPagina,
     projectSurface: izquierda => hojas[spread.projects - (izquierda ? 2 : 1)].grupo,
     contactLinksSurface: hojas[n - 1].grupo,
-    contactFormSurface: guardaContacto,
+    contactClosingSurface: guardaContacto,
   });
   release.push(overlays.dispose);
   release.push(subscribeLanguage(() => {

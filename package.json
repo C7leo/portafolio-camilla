@@ -9,7 +9,6 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test:e2e": "playwright test",
-    "baseline:load": "node tests/baseline/load.js",
     "baseline:performance": "node tests/baseline/performance.js",
     "baseline:verify-public": "node tests/baseline/verify-public.js"
   },

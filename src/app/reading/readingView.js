@@ -8,7 +8,7 @@ const messages = {
   restored: ['La vista 3D está disponible de nuevo.', 'The 3D view is available again.'],
 };
 
-export function createReadingView({ language, contact, onOpen, onClose }) {
+export function createReadingView({ language, onOpen, onClose }) {
   const reading = document.getElementById('reading');
   const openLink = document.getElementById('reading-open');
   const menuButton = document.getElementById('reading-menu');
@@ -16,25 +16,15 @@ export function createReadingView({ language, contact, onOpen, onClose }) {
   const switchLanguage = document.getElementById('reading-language');
   const theme = document.getElementById('reading-theme');
   const status = document.getElementById('reading-status');
-  const origin = document.getElementById('contact-form-origin');
   const sections = [...reading.querySelectorAll('[data-reading-language]')];
   let active = false;
   let ready = false;
   let state;
   let returnFocus;
   let focusBeforeLoss;
-  let contactReady = false;
-  let contactUnavailable = false;
 
   function currentContent() {
     return sections.find(content => content.lang === document.documentElement.lang);
-  }
-
-  function placeForm() {
-    if (!active || !contactReady) return;
-    const slot = currentContent().querySelector('[data-reading-contact]');
-    if (contact.form.parentElement !== slot) slot.append(contact.form);
-    contact.form.hidden = false;
   }
 
   function relabel() {
@@ -48,16 +38,6 @@ export function createReadingView({ language, contact, onOpen, onClose }) {
     theme.labels[0].textContent = tr('Iluminación', 'Lighting');
     for (const [value, es, en] of themeModes) theme.querySelector(`[value="${value}"]`).textContent = tr(es, en);
     status.textContent = state ? tr(...messages[state]) : '';
-    contact.relabel();
-    for (const slot of reading.querySelectorAll('[data-reading-contact]')) {
-      let notice = slot.querySelector('p');
-      if (contactUnavailable && !notice) notice = slot.appendChild(document.createElement('p'));
-      if (notice) {
-        notice.hidden = !contactUnavailable;
-        notice.textContent = tr('El formulario no se pudo cargar. Puedes escribir por LinkedIn.', 'The form could not load. You can get in touch on LinkedIn.');
-      }
-    }
-    placeForm();
     if (active && currentHeading) content.querySelector(`[data-reading-section="${currentHeading}"]`)?.focus();
   }
 
@@ -75,29 +55,16 @@ export function createReadingView({ language, contact, onOpen, onClose }) {
     }
     returnFocus = trigger;
     focusBeforeLoss = reason ? document.activeElement : null;
-    const focusedField = contact.form.contains(focusBeforeLoss) ? focusBeforeLoss : null;
     document.getElementById('opciones-luz').hidePopover?.();
     active = true;
     document.body.dataset.reading = 'active';
     onOpen();
-    contact.form.removeAttribute('style');
     theme.value = document.body.dataset.luz ?? 'dia';
     const name = Object.keys(spread).find(section => spread[section] === step);
     const heading = currentContent().querySelector('[data-reading-section="' + name + '"]')
       ?? currentContent().querySelector('h1');
     if (reason) heading.setAttribute('aria-describedby', status.id);
-    if (!focusedField) heading.focus();
-    contactReady = contact.connected;
-    placeForm();
-    if (focusedField && contactReady) focusedField.focus();
-    contact.connect().then(() => {
-      contactReady = true;
-      contactUnavailable = false;
-      placeForm();
-    }).catch(() => {
-      contactUnavailable = true;
-      relabel();
-    });
+    heading.focus();
   }
 
   function open(event) {
@@ -110,8 +77,6 @@ export function createReadingView({ language, contact, onOpen, onClose }) {
   theme.addEventListener('change', () => setTheme(theme.value));
   back.addEventListener('click', () => {
     if (!ready) return;
-    contact.form.hidden = true;
-    origin.before(contact.form);
     active = false;
     delete document.body.dataset.reading;
     setStatus();

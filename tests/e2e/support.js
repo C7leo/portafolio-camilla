@@ -34,5 +34,5 @@ export async function openMobileContact(page) {
   await expect(mobilePageLabel(page)).toHaveText('Contacto · 1/2');
   await nextPage(page).tap();
   await expect(mobilePageLabel(page)).toHaveText('Contacto · 2/2');
-  await expect(page.locator('#formulario-contacto')).toBeVisible();
+  await expect(page.locator('.enlace-contacto[href^="mailto:"]')).toBeVisible();
 }

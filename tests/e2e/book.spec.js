@@ -133,7 +133,7 @@ test.describe('phone', () => {
       await expect(mobilePageLabel(page)).toHaveText(`${name} · 1/2`);
     }
     await nextPage(page).tap();
-    await expect(page.locator('#formulario-contacto')).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('.enlace-contacto[href^="mailto:"]')).toBeVisible({ timeout: 60_000 });
     expect(loaded.has('/assets/portfolio/experience/timeline.svg')).toBe(true);
     expect([...loaded].some(path => path.startsWith('/assets/portfolio/experience/pins/'))).toBe(true);
     expect(errors).toEqual([]);

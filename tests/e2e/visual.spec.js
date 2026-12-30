@@ -33,7 +33,7 @@ test.describe('desktop visual baseline', () => {
 test.describe('mobile visual baseline', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
 
-  test('cover, first face and contact privacy', async ({ page }) => {
+  test('cover, first face and contact closing page', async ({ page }) => {
     await openBook(page);
     await capture(page, 'mobile-cover-day');
     await nextPage(page).tap();

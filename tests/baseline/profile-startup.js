@@ -4,7 +4,6 @@ import { preview } from 'vite';
 
 const label = process.argv[2] ?? 'local';
 if (!/^[a-z0-9-]+$/.test(label)) throw new Error('Use a simple report label');
-process.env.FORMSPREE_URL = 'disabled-for-baseline';
 const server = await preview({ preview: { host: '127.0.0.1', port: 0 }, logLevel: 'error' });
 let browser;
 try {

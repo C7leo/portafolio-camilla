@@ -1,8 +1,6 @@
 import { copyFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { PassThrough, Readable } from 'node:stream'
-import { defineConfig, loadEnv, type Connect, type Plugin } from 'vite'
-import { createContactHandler } from './api/contact.js'
+import { defineConfig, type Plugin } from 'vite'
 import { renderReadingContent } from './src/app/reading/readingMarkup.js'
 import vercel from './vercel.json' with { type: 'json' }
 
@@ -19,44 +17,9 @@ function productionPolicy(): Plugin {
   }
 }
 
-function localContact(endpoint: string | undefined): Plugin {
-  const handle = createContactHandler({ endpoint })
-  const middleware: Connect.NextHandleFunction = async (request, response, next) => {
-    if (request.url?.split('?')[0] !== '/api/contact') return next()
-    const body = request.method === 'POST' ? request.pipe(new PassThrough()) : undefined
-    try {
-      const init = {
-        method: request.method,
-        headers: new Headers(request.headers as Record<string, string>),
-        body: body && Readable.toWeb(body) as ReadableStream,
-        duplex: 'half',
-      }
-      const protocol = 'encrypted' in request.socket && request.socket.encrypted ? 'https' : 'http'
-      const url = `${protocol}://${request.headers.host ?? 'localhost'}/api/contact`
-      const result = await handle(new Request(url, init), request.socket.remoteAddress)
-      response.writeHead(result.status, Object.fromEntries(result.headers))
-      response.end(await result.text())
-    } catch {
-      response.writeHead(500, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
-      response.end('{"state":"unconfirmed"}')
-    } finally {
-      if (body) {
-        request.unpipe(body)
-        body.destroy()
-        request.resume()
-      }
-    }
-  }
-  return {
-    name: 'local-contact',
-    configureServer(server) { server.middlewares.use(middleware) },
-    configurePreviewServer(server) { server.middlewares.use(middleware) },
-  }
-}
-
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   base: './',
-  plugins: [productionPolicy(), localContact(loadEnv(mode, process.cwd(), 'FORMSPREE_').FORMSPREE_URL?.trim()), {
+  plugins: [productionPolicy(), {
     name: 'portfolio-reading',
     transformIndexHtml(html) {
       return html.replace('<!-- portfolio-reading -->', renderReadingContent())
@@ -86,4 +49,4 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
-}))
+})

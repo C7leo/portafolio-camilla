@@ -39,7 +39,7 @@ body[data-libro-movil] .escenario-movil {
 .impresion-movil { position: fixed; inset: 0 auto auto 0; z-index: -1; display: flex; width: 768px; height: 512px; pointer-events: none; }
 .lectura-movil { position: fixed; inset: 0 auto auto 0; transform-origin: top left; pointer-events: none; }
 body[data-libro-movil] .lectura-movil { background: transparent; }
-.lectura-movil > :not(form) { opacity: 0; }
+.lectura-movil > * { opacity: 0; }
 .lectura-movil > :has(:focus-visible) { opacity: 1; }
 .lectura-movil a { pointer-events: auto; }
 .pagina-movil h2, .pagina-movil h3, .pagina-movil p, .pagina-movil figure { margin: 0; }

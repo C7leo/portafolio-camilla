@@ -82,10 +82,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 768, height: 1024 
     await expect(main.getByLabel('Lighting')).toHaveValue('noche');
     await main.getByRole('link', { name: 'Contact', exact: true }).click();
     await expect(main.getByRole('heading', { name: 'Contact', exact: true })).toBeFocused();
-    const form = main.getByRole('form', { name: 'Get in touch' });
-    await form.getByRole('button', { name: 'Send message' }).click();
-    await expect(form.getByRole('textbox', { name: 'Name', exact: true })).toBeFocused();
-    await expect(form.getByRole('textbox', { name: 'Name', exact: true })).toHaveAccessibleDescription('Fill in all three fields.');
+    await expect(main.getByRole('heading', { name: 'Let’s stay in touch!' })).toBeVisible();
+    await expect(main.getByRole('link', { name: 'Email me' })).toHaveAttribute('href', /^mailto:/);
     await expect(main.getByRole('button', { name: 'Return to the 3D book' })).toHaveCount(0);
   });
 }
@@ -97,7 +95,8 @@ test('without JavaScript the notebook and contact links are readable from the bu
     await expect(page.getByRole('main').getByRole('heading', { name: 'Camilla Espinoza' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'SmartCampus' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Descargar CV' })).toBeVisible();
-    await expect(page.getByRole('form')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Escríbeme' })).toHaveAttribute('href', /^mailto:/);
+    await expect(page.locator('form')).toHaveCount(0);
   } finally {
     await page.close();
   }
@@ -120,53 +119,34 @@ test('an unavailable image leaves the 3D book and semantic content usable', asyn
 test.describe('phone context recovery', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
 
-  test('a real WebGL context loss preserves the active page and an in-flight form', async ({ page, browserName }) => {
+  test('a real WebGL context loss preserves the active page and email link', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'The injected software WebGL context extension is verified in Chromium.');
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    let count = 0;
-    let confirm;
-    const pending = new Promise(resolve => { confirm = resolve; });
-    await page.route('**/api/contact', async route => {
-      count++;
-      await pending;
-      await route.fulfill({ json: { state: 'sent' } });
-    });
     await openBook(page);
     await openMobileContact(page);
-    const form = page.locator('#formulario-contacto');
-    await form.locator('[name="name"]').fill('Prueba local');
-    await form.locator('[name="email"]').fill('test@example.com');
-    await form.locator('[name="message"]').fill('Mensaje de prueba');
-    await form.getByRole('button').click();
-    await expect(form.getByRole('button')).toBeDisabled();
+    const email = page.locator('.enlace-contacto[href^="mailto:"]');
+    const destination = await email.getAttribute('href');
     const canvas = page.locator('.escena-libro');
-    try {
-      await canvas.evaluate(element => {
-        window.testContext = element.getContext('webgl2').getExtension('WEBGL_lose_context');
-        window.testContext.loseContext();
-      });
-      const main = page.getByRole('main');
-      await expect(main.getByRole('heading', { name: 'Contacto', exact: true })).toBeFocused();
-      await expect(page.getByRole('navigation')).toHaveCount(1);
-      await expect(form.locator('[name="message"]')).toHaveValue('Mensaje de prueba');
-      await expect(form.getByRole('button')).toBeDisabled();
-      await form.evaluate(element => element.requestSubmit());
-      await expect.poll(() => count).toBe(1);
-      await main.getByRole('button', { name: 'English' }).click();
-      await main.getByLabel('Lighting').selectOption('noche');
-      await page.evaluate(() => window.testContext.restoreContext());
-      await expect(main.getByRole('button', { name: 'Return to the 3D book' })).toBeVisible();
-      await main.getByRole('button', { name: 'Return to the 3D book' }).click();
-      await expect(canvas).toBeVisible();
-      await expect(mobilePageLabel(page)).toHaveText('Contact · 2/2');
-      await expect(page.locator('body')).toHaveAttribute('data-luz', 'noche');
-      await expect(form.getByRole('button')).toBeDisabled();
-    } finally {
-      confirm();
-    }
-    await expect(form.locator('output')).toHaveText('Message sent!');
-    expect(count).toBe(1);
+    await canvas.evaluate(element => {
+      window.testContext = element.getContext('webgl2').getExtension('WEBGL_lose_context');
+      window.testContext.loseContext();
+    });
+    const main = page.getByRole('main');
+    await expect(main.getByRole('heading', { name: 'Contacto', exact: true })).toBeFocused();
+    await expect(page.getByRole('navigation')).toHaveCount(1);
+    await expect(main.getByRole('link', { name: 'Escríbeme' })).toHaveAttribute('href', destination);
+    await main.getByRole('button', { name: 'English' }).click();
+    await main.getByLabel('Lighting').selectOption('noche');
+    await page.evaluate(() => window.testContext.restoreContext());
+    await expect(main.getByRole('button', { name: 'Return to the 3D book' })).toBeVisible();
+    await main.getByRole('button', { name: 'Return to the 3D book' }).click();
+    await expect(canvas).toBeVisible();
+    await expect(mobilePageLabel(page)).toHaveText('Contact · 2/2');
+    await expect(page.locator('body')).toHaveAttribute('data-luz', 'noche');
+    await expect(email).toBeVisible();
+    await expect(email).toHaveAccessibleName('Email me');
+    await expect(email).toHaveAttribute('href', destination);
     expect(errors).toEqual([]);
   });
 });

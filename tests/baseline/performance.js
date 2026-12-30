@@ -12,7 +12,6 @@ const lighthouse = fileURLToPath(new URL('../cli/index.js', import.meta.resolve(
 const production = process.argv.includes('--production');
 const environment = production ? 'production-synthetic' : 'local';
 const productionUrl = 'https://portafolio-camilla.vercel.app/';
-process.env.FORMSPREE_URL = 'disabled-for-baseline';
 await mkdir(directory, { recursive: true });
 const server = production ? undefined : await preview({
   preview: { host: '127.0.0.1', port: 5215, strictPort: true }, logLevel: 'error',

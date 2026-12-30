@@ -4,7 +4,7 @@ La Fase 1 fija el comportamiento observado mediante [pruebas y referencias visua
 
 ## 1. Introducir el punto de composición
 
-- Mantener `startBook.js` como entrada pública durante la transición. Crear un punto de composición que conecte escena, cuaderno, controles, idioma, iluminación y el adaptador de contacto.
+- Mantener `startBook.js` como entrada pública durante la transición. Crear un punto de composición que conecte escena, cuaderno, controles, idioma, iluminación y los enlaces de contacto.
 - Dar a la composición la responsabilidad de instanciar módulos y registrar eventos. Conservar la secuencia actual de portada, precarga, compilación gráfica y disponibilidad del navegador.
 - Primera comparación: mismos recursos iniciales, portada y controles en móvil y escritorio. Las pruebas existentes deben seguir pasando antes de continuar.
 
@@ -23,7 +23,7 @@ La Fase 1 fija el comportamiento observado mediante [pruebas y referencias visua
 ## 4. Registrar las secciones por responsabilidad
 
 - Mover Profile, Services, Projects, Experience y Contact de forma incremental. Registrar cada sección con el identificador de navegación, su cargador y su presentación; añadir un descriptor de interacción solo cuando la sección lo necesite.
-- Inyectar ese registro desde la composición para eliminar el acoplamiento entre el renderizador y el contenido. La infraestructura del formulario y el contrato de `/api/contact` quedan bajo el módulo de Contact.
+- Inyectar ese registro desde la composición para eliminar el acoplamiento entre el renderizador y el contenido. El módulo de Contact define sus textos y enlaces.
 - Verificar una sección por vez, incluidos enlaces, textos bilingües, recursos y orden de carga. Mantener los archivos de recursos bajo `public/assets/`.
 
 ## Límites de dependencia previstos
@@ -41,5 +41,5 @@ Los cambios se revisan en ese orden. La composición puede depender de los adapt
 
 - Trazas y capturas comparables con la Fase 1 en los puntos registrados. Cualquier diferencia visual se revisa antes de actualizar referencias.
 - Suite de navegación y contacto en verde, con pruebas específicas para las responsabilidades extraídas. Cero ciclos en el grafo de módulos y dominio libre de dependencias de navegador y Three.js.
-- Carga simulada sin envíos duplicados y sin regresión material frente al protocolo local de la Fase 1. Comparación de rendimiento en perfiles equivalentes, con producción y métricas de campo registradas aparte.
+- Comparación de rendimiento en perfiles equivalentes, con producción y métricas de campo registradas aparte.
 - Mantener los cambios de accesibilidad, recuperación y optimización que alteren la experiencia como tareas posteriores y revisables. La aprobación de esta fase sigue separada de cualquier commit, push, despliegue o cambio en Vercel.
