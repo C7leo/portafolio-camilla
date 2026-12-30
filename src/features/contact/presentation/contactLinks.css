@@ -1,0 +1,3 @@
+  .enlace-contacto{position:fixed;z-index:3;border-radius:10px}
+  .enlace-contacto:hover{background:#60276d0b}
+  .enlace-contacto:focus-visible{outline:2px solid #60276d;outline-offset:2px}

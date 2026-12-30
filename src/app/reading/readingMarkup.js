@@ -3,7 +3,7 @@ import { about, introduction } from '../../features/profile/domain/readingConten
 import { services } from '../../features/services/domain/services.ts';
 import { projects } from '../../features/projects/domain/projects.ts';
 import { experience } from '../../features/experience/domain/experience.ts';
-import { contactDestinations, cvCopy, formCopy } from '../../features/contact/domain/contactContent.ts';
+import { contactDestinations, cvCopy, closingCopy, mailto } from '../../features/contact/domain/contactContent.ts';
 
 const escaped = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = text => text.replace(/[&<>"']/g, character => escaped[character]);
@@ -26,8 +26,9 @@ function renderLanguage(language, index) {
     ['contact', ['Contacto', 'Contact'], `<p>${pick(['¿Construimos algo juntos?', 'Shall we build something together?'])}</p>
       <ul class="reading-links">${contactDestinations.map(({ name, url, download }) =>
         `<li><a href="${escape(url)}"${download ? ' download' : ''}>${download ? pick(cvCopy) : escape(name)}</a></li>`).join('')}</ul>
-      <div data-reading-contact><h3>${pick(formCopy.heading)}</h3></div>
-      <noscript><p>${pick(['Activa JavaScript para utilizar el formulario de contacto.', 'Enable JavaScript to use the contact form.'])}</p></noscript>`],
+      <h3>${pick(closingCopy.heading)}</h3>
+      <p>${pick(closingCopy.body)}</p>
+      <p>${pick(closingCopy.question)} <a href="${escape(mailto)}">${pick(closingCopy.action)}</a></p>`],
   ];
   const id = section => `reading-${language}-${section}`;
   return `<div data-reading-language="${language}" lang="${language}"${index ? ' hidden' : ''}>

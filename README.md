@@ -1,6 +1,6 @@
 # Portafolio de Camilla Espinoza
 
-Portafolio bilingüe en forma de cuaderno 3D. La interfaz usa Three.js, Vite y JavaScript/TypeScript. El formulario se comunica con `/api/contact`, una función de servidor en Vercel.
+Portafolio bilingüe en forma de cuaderno 3D. La interfaz usa Three.js, Vite y JavaScript/TypeScript.
 
 ## Desarrollo y verificación
 
@@ -18,7 +18,6 @@ npx playwright install chromium webkit
 npm test
 npm run build
 npm run baseline:verify-public
-npm run baseline:load
 npm run test:e2e
 npm run baseline:performance
 ```
@@ -31,10 +30,8 @@ Las mediciones y la configuración de seguridad para Vercel están en el [inform
 
 El [checklist de release](docs/release.md) describe las aprobaciones, las verificaciones en producción y el procedimiento de rollback.
 
-## Formulario y CI
+## Contacto y CI
 
-Configura `FORMSPREE_URL` como variable de servidor protegida en Production de Vercel. La configuración de Vercel se administra fuera de Git. Todos los archivos `.env` y `.env.*` permanecen excluidos. Sin una URL de servidor válida, la función devuelve un estado de servicio no disponible.
+El libro 3D y la vista HTML comparten el enlace de correo y los textos de cierre definidos en `src/features/contact/domain/contactContent.ts`. El enlace abre la aplicación de correo del visitante.
 
-Para habilitar envíos en desarrollo, configura `FORMSPREE_URL` en `.env.local` con el endpoint vigente de la pestaña Integration del formulario y reinicia Vite. Si Formspree devuelve `FORM_NOT_FOUND`, la API informa que el servicio no está disponible y el formulario conserva los datos introducidos. [Diagnóstico de Formspree](https://help.formspree.io/articles/api-errors/form-not-found), [Variables de entorno de Vite](https://vite.dev/guide/env-and-mode).
-
-El workflow [Portfolio baseline](.github/workflows/ci.yml) valida cambios en pull requests y en los pushes a `feature/mejoras-experiencia-movil`. También admite ejecución manual. Las pruebas de contacto usan respuestas simuladas, y el escenario de carga funciona en loopback con un proveedor en memoria. El workflow requiere permisos de lectura del repositorio.
+El workflow [Portfolio baseline](.github/workflows/ci.yml) valida cambios en pull requests y en los pushes a `feature/mejoras-experiencia-movil`. También admite ejecución manual. El workflow requiere permisos de lectura del repositorio.

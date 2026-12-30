@@ -1,15 +1,12 @@
 import { mobileViewport } from '../shared/ui/mobileViewport';
 import { connectLanguageControls } from './languageControls.js';
-import { createContactControls } from './contactControls.js';
 import { createReadingView } from './reading/readingView.js';
 
 const sombras = document.getElementById('sombras-escritorio');
 const language = connectLanguageControls();
-const contact = createContactControls();
 let scene;
 const reading = createReadingView({
   language,
-  contact,
   onOpen: () => scene?.pause(),
   onClose: () => scene?.resume(),
 });
@@ -24,7 +21,7 @@ async function iniciarLibro() {
     const { mountPortfolio } = await import('./mountPortfolio.js');
     performance.mark('portfolio:scene-module');
     scene = await mountPortfolio({
-      language, contact,
+      language,
       isReading: () => reading.active,
       onUnavailable(reason, step) {
         if (reason === 'unavailable') scene = undefined;

@@ -81,25 +81,6 @@
   </button>
 </nav>
 <p id="aviso" role="status"></p>
-<form id="formulario-contacto" method="post" aria-label="Escríbeme" aria-describedby="contacto-privacidad" hidden novalidate>
-  <label for="contacto-nombre">Nombre</label>
-  <input id="contacto-nombre" name="name" autocomplete="name" required maxlength="120">
-  <label for="contacto-correo">Correo electrónico</label>
-  <input id="contacto-correo" name="email" type="email" autocomplete="email" required maxlength="254">
-  <label for="contacto-mensaje">Mensaje</label>
-  <textarea id="contacto-mensaje" name="message" required maxlength="3000"></textarea>
-  <div hidden><label for="contacto-web">Sitio web</label><input id="contacto-web" name="_gotcha" autocomplete="off" tabindex="-1"></div>
-  <button type="submit">Enviar mensaje</button>
-  <div class="pie-contacto">
-    <p id="contacto-privacidad">
-      <span>Tus datos se almacenan en Formspree para responder a tu mensaje.</span>
-      <a href="https://formspree.io/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">Política de privacidad.</a>
-    </p>
-    <output role="status" aria-live="polite"></output>
-    <span id="contacto-estado" hidden></span>
-  </div>
-</form>
-<span id="contact-form-origin" hidden></span>
 <script type="module" src="/src/app/startBook.js"></script>
 </body>
 </html>

@@ -6,9 +6,9 @@ import ts from 'typescript';
 
 const root = resolve('.');
 const graph = new Map(
-  ['src', 'api'].flatMap(directory => readdirSync(directory, { recursive: true, withFileTypes: true })
+  readdirSync('src', { recursive: true, withFileTypes: true })
     .filter(file => file.isFile() && /\.[jt]s$/.test(file.name))
-    .map(file => [resolve(join(file.parentPath, file.name)), []])),
+    .map(file => [resolve(join(file.parentPath, file.name)), []]),
 );
 const name = file => relative(root, file).replaceAll('\\', '/');
 
@@ -44,33 +44,16 @@ test('internal dependencies follow the application, feature, book and scene boun
     assert(!active.has(file), `Circular import: ${[...active, file].map(name).join(' → ')}`);
     if (visited.has(file)) return;
     active.add(file);
-    const [rootDirectory, area, feature] = name(file).split('/');
+    const [, area, feature] = name(file).split('/');
     for (const dependency of graph.get(file)) {
       const target = name(dependency);
       const [, targetArea, targetFeature] = target.split('/');
-      if (rootDirectory === 'api') {
-        assert(/^src\/features\/contact\/(domain|infrastructure\/server)\//.test(target), target);
-      } else {
-        assert(allowed[area]?.includes(targetArea), `${name(file)} imports ${target}`);
-        if (area === 'features' && targetArea === 'features') assert.equal(targetFeature, feature);
-      }
+      assert(allowed[area]?.includes(targetArea), `${name(file)} imports ${target}`);
+      if (area === 'features' && targetArea === 'features') assert.equal(targetFeature, feature);
       visit(dependency);
     }
     active.delete(file);
     visited.add(file);
   }
   for (const file of graph.keys()) visit(file);
-});
-
-test('the browser entry cannot reach Contact server modules or the Vercel handler', () => {
-  const queue = [resolve('src/app/startBook.js')];
-  const visited = new Set();
-  while (queue.length) {
-    const file = queue.pop();
-    if (visited.has(file)) continue;
-    visited.add(file);
-    assert(!/^(api\/|src\/features\/contact\/infrastructure\/server\/)/.test(name(file)), name(file));
-    queue.push(...graph.get(file));
-  }
-  assert(visited.size > 1);
 });

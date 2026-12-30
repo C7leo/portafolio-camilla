@@ -53,7 +53,7 @@ export const sections = {
     async load() {
       const page = await import('../features/contact/presentation/contactSpread');
       await page.prepareContact();
-      return { draw: page.drawContactSpread, contact: { links: page.contactLinks, cv: cvCopy } };
+      return { draw: page.drawContactSpread, contact: { links: [...page.contactLinks, page.emailLink], cv: cvCopy } };
     },
   },
 };
